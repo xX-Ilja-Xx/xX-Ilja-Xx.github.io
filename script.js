@@ -21,6 +21,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const startProjects = document.getElementById("start-projects"); // NEW
   const startContact = document.getElementById("start-contact");   // NEW
   const startWeather = document.getElementById("start-weather");   // NEW
+  const startCalendar = document.getElementById("start-calendar");
 
   // Weather UI refs
   const weatherLocationEl = document.getElementById("weather-location");
@@ -49,6 +50,21 @@ document.addEventListener("DOMContentLoaded", () => {
   const shutdownOverlay = document.getElementById("shutdown-overlay");
   const shutdownRestartBtn = document.getElementById("shutdown-restart-btn");
   let shutdownTimer = null;
+
+  // Calendar refs
+  const calendarIconDayEl = document.getElementById("calendar-icon-day");
+  const calendarLiveTimeEl = document.getElementById("calendar-live-time");
+  const calendarLiveDateEl = document.getElementById("calendar-live-date");
+  const calendarPrevBtn = document.getElementById("calendar-prev-month");
+  const calendarNextBtn = document.getElementById("calendar-next-month");
+  const calendarMonthSelect = document.getElementById("calendar-month-select");
+  const calendarYearInput = document.getElementById("calendar-year-input");
+  const calendarTodayBtn = document.getElementById("calendar-today-btn");
+  const calendarGridEl = document.getElementById("calendar-grid");
+  const calendarSelectedLabelEl = document.getElementById("calendar-selected-label");
+  const calendarNoteForm = document.getElementById("calendar-note-form");
+  const calendarNoteInput = document.getElementById("calendar-note-input");
+  const calendarNotesListEl = document.getElementById("calendar-notes-list");
 
   const WEATHER_MAX_AGE_MS = 10 * 60 * 1000; // 10 minutes
   const DEFAULT_WEATHER_LOCATION = {
@@ -730,6 +746,14 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  if (startCalendar) {
+    startCalendar.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openWindowById("calendar-window");
+      closeStartMenu();
+    });
+  }
+
   // close Start menu when clicking anywhere else
   document.addEventListener("click", (e) => {
     if (!startMenu || !startButton) return;
@@ -879,6 +903,299 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   updateClock();
   setInterval(updateClock, 30000);
+
+  // Working XP Calendar with live clock + per-day notes
+  const CALENDAR_NOTES_KEY = "ilja-os-calendar-notes-v1";
+  const initialNow = new Date();
+  let calendarViewYear = initialNow.getFullYear();
+  let calendarViewMonth = initialNow.getMonth();
+  let calendarSelectedKey = formatDateKey(
+    initialNow.getFullYear(),
+    initialNow.getMonth(),
+    initialNow.getDate()
+  );
+
+  function formatDateKey(year, monthIndex, day) {
+    const m = String(monthIndex + 1).padStart(2, "0");
+    const d = String(day).padStart(2, "0");
+    return `${year}-${m}-${d}`;
+  }
+
+  function parseDateKey(key) {
+    const [y, m, d] = key.split("-").map(Number);
+    return new Date(y, m - 1, d);
+  }
+
+  function loadCalendarNotes() {
+    try {
+      const raw = localStorage.getItem(CALENDAR_NOTES_KEY);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch (err) {
+      return {};
+    }
+  }
+
+  function saveCalendarNotes(notesMap) {
+    try {
+      localStorage.setItem(CALENDAR_NOTES_KEY, JSON.stringify(notesMap));
+    } catch (err) {
+      // ignore storage quota/privacy errors
+    }
+  }
+
+  let calendarNotes = loadCalendarNotes();
+
+  function updateCalendarLiveClock() {
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2, "0");
+    const m = String(now.getMinutes()).padStart(2, "0");
+    const s = String(now.getSeconds()).padStart(2, "0");
+
+    if (calendarLiveTimeEl) {
+      calendarLiveTimeEl.textContent = `${h}:${m}:${s}`;
+    }
+    if (calendarLiveDateEl) {
+      calendarLiveDateEl.textContent = now.toLocaleDateString("en-GB", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+    }
+    if (calendarIconDayEl) {
+      calendarIconDayEl.textContent = String(now.getDate());
+    }
+  }
+
+  function renderCalendarNotes() {
+    if (!calendarSelectedLabelEl || !calendarNotesListEl) return;
+
+    const selectedDate = parseDateKey(calendarSelectedKey);
+    const formatted = selectedDate.toLocaleDateString("en-GB", {
+      weekday: "short",
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
+    calendarSelectedLabelEl.textContent = `Notes for ${formatted}`;
+
+    calendarNotesListEl.innerHTML = "";
+    const notesForDay = calendarNotes[calendarSelectedKey] || [];
+
+    if (notesForDay.length === 0) {
+      const empty = document.createElement("li");
+      empty.className = "calendar-notes-empty";
+      empty.textContent = "No notes for this day.";
+      calendarNotesListEl.appendChild(empty);
+      return;
+    }
+
+    notesForDay.forEach((noteText, idx) => {
+      const li = document.createElement("li");
+      li.className = "calendar-note-item";
+
+      const span = document.createElement("span");
+      span.className = "calendar-note-text";
+      span.textContent = noteText;
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "xp-button calendar-note-delete";
+      delBtn.textContent = "X";
+      delBtn.setAttribute("aria-label", "Delete note");
+      delBtn.addEventListener("click", () => {
+        const updated = (calendarNotes[calendarSelectedKey] || []).filter((_, i) => i !== idx);
+        if (updated.length > 0) {
+          calendarNotes[calendarSelectedKey] = updated;
+        } else {
+          delete calendarNotes[calendarSelectedKey];
+        }
+        saveCalendarNotes(calendarNotes);
+        renderCalendarNotes();
+        renderCalendarGrid();
+      });
+
+      li.appendChild(span);
+      li.appendChild(delBtn);
+      calendarNotesListEl.appendChild(li);
+    });
+  }
+
+  function renderCalendarGrid() {
+    if (!calendarGridEl) return;
+
+    if (calendarMonthSelect) {
+      calendarMonthSelect.value = String(calendarViewMonth);
+    }
+    if (calendarYearInput) {
+      calendarYearInput.value = String(calendarViewYear);
+    }
+
+    calendarGridEl.innerHTML = "";
+
+    const today = new Date();
+    const todayKey = formatDateKey(today.getFullYear(), today.getMonth(), today.getDate());
+
+    const firstOfMonth = new Date(calendarViewYear, calendarViewMonth, 1);
+    const startWeekday = (firstOfMonth.getDay() + 6) % 7; // Monday = 0, Sunday = 6
+    const daysInMonth = new Date(calendarViewYear, calendarViewMonth + 1, 0).getDate();
+    const daysInPrevMonth = new Date(calendarViewYear, calendarViewMonth, 0).getDate();
+
+    for (let cellIndex = 0; cellIndex < 42; cellIndex += 1) {
+      let cellYear = calendarViewYear;
+      let cellMonth = calendarViewMonth;
+      let dayNum;
+      let isOtherMonth = false;
+
+      if (cellIndex < startWeekday) {
+        isOtherMonth = true;
+        dayNum = daysInPrevMonth - startWeekday + cellIndex + 1;
+        cellMonth -= 1;
+        if (cellMonth < 0) {
+          cellMonth = 11;
+          cellYear -= 1;
+        }
+      } else if (cellIndex >= startWeekday + daysInMonth) {
+        isOtherMonth = true;
+        dayNum = cellIndex - (startWeekday + daysInMonth) + 1;
+        cellMonth += 1;
+        if (cellMonth > 11) {
+          cellMonth = 0;
+          cellYear += 1;
+        }
+      } else {
+        dayNum = cellIndex - startWeekday + 1;
+      }
+
+      const key = formatDateKey(cellYear, cellMonth, dayNum);
+      const dayOfWeek = cellIndex % 7;
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "calendar-day";
+      btn.textContent = String(dayNum);
+
+      if (isOtherMonth) btn.classList.add("other-month");
+      if (dayOfWeek >= 5) btn.classList.add("is-weekend");
+      if (key === todayKey) btn.classList.add("is-today");
+      if (key === calendarSelectedKey) btn.classList.add("is-selected");
+      if (calendarNotes[key] && calendarNotes[key].length > 0) {
+        btn.classList.add("has-note");
+      }
+
+      btn.addEventListener("click", () => {
+        calendarSelectedKey = key;
+        if (isOtherMonth) {
+          calendarViewYear = cellYear;
+          calendarViewMonth = cellMonth;
+        }
+        renderCalendarGrid();
+        renderCalendarNotes();
+      });
+
+      calendarGridEl.appendChild(btn);
+    }
+  }
+
+  function shiftCalendarMonth(delta) {
+    calendarViewMonth += delta;
+    if (calendarViewMonth < 0) {
+      calendarViewMonth = 11;
+      calendarViewYear -= 1;
+    } else if (calendarViewMonth > 11) {
+      calendarViewMonth = 0;
+      calendarViewYear += 1;
+    }
+    calendarViewYear = Math.max(1970, Math.min(2100, calendarViewYear));
+    renderCalendarGrid();
+  }
+
+  if (calendarPrevBtn) {
+    calendarPrevBtn.addEventListener("click", () => shiftCalendarMonth(-1));
+  }
+
+  if (calendarNextBtn) {
+    calendarNextBtn.addEventListener("click", () => shiftCalendarMonth(1));
+  }
+
+  if (calendarMonthSelect) {
+    calendarMonthSelect.addEventListener("change", () => {
+      calendarViewMonth = Number(calendarMonthSelect.value);
+      renderCalendarGrid();
+    });
+  }
+
+  if (calendarYearInput) {
+    calendarYearInput.addEventListener("change", () => {
+      const parsedYear = parseInt(calendarYearInput.value, 10);
+      if (!Number.isNaN(parsedYear)) {
+        calendarViewYear = Math.max(1970, Math.min(2100, parsedYear));
+      }
+      renderCalendarGrid();
+    });
+  }
+
+  if (calendarTodayBtn) {
+    calendarTodayBtn.addEventListener("click", () => {
+      const now = new Date();
+      calendarViewYear = now.getFullYear();
+      calendarViewMonth = now.getMonth();
+      calendarSelectedKey = formatDateKey(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate()
+      );
+      renderCalendarGrid();
+      renderCalendarNotes();
+    });
+  }
+
+  if (calendarNoteForm && calendarNoteInput) {
+    calendarNoteForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = calendarNoteInput.value.trim();
+      if (!text) return;
+
+      if (!calendarNotes[calendarSelectedKey]) {
+        calendarNotes[calendarSelectedKey] = [];
+      }
+      calendarNotes[calendarSelectedKey].push(text);
+      saveCalendarNotes(calendarNotes);
+      calendarNoteInput.value = "";
+      renderCalendarNotes();
+      renderCalendarGrid();
+    });
+  }
+
+  function toggleCalendarFromTaskbar() {
+    const calWin = document.getElementById("calendar-window");
+    if (!calWin) return;
+    if (calWin.style.display === "block" && calWin.classList.contains("active")) {
+      calWin.style.display = "none";
+      calWin.dataset.minimized = "true";
+      const btn = taskbarWindows.querySelector('[data-window-id="calendar-window"]');
+      if (btn) btn.classList.add("inactive");
+    } else {
+      openWindowById("calendar-window");
+    }
+  }
+
+  if (clockEl) {
+    clockEl.addEventListener("click", toggleCalendarFromTaskbar);
+    clockEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggleCalendarFromTaskbar();
+      }
+    });
+  }
+
+  updateCalendarLiveClock();
+  setInterval(updateCalendarLiveClock, 1000);
+  renderCalendarGrid();
+  renderCalendarNotes();
 
   const profileWindow = document.getElementById("profile-window");
   if (profileWindow) {
