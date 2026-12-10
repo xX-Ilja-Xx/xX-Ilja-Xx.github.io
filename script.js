@@ -23,15 +23,55 @@ document.addEventListener("DOMContentLoaded", () => {
   const startWeather = document.getElementById("start-weather");   // NEW
 
   // Weather UI refs
+  const weatherLocationEl = document.getElementById("weather-location");
   const weatherTempEl = document.getElementById("weather-temp");
   const weatherConditionEl = document.getElementById("weather-condition");
   const weatherMetaEl = document.getElementById("weather-meta");
   const weatherForecastEl = document.getElementById("weather-forecast");
   const weatherNoteEl = document.getElementById("weather-note");
   const weatherEmojiEl = document.getElementById("weather-emoji");
+  const openWeatherSearchBtn = document.getElementById("open-weather-search");
+  const weatherRefreshBtn = document.getElementById("weather-refresh");
+
+  // Weather Search sub-window refs
+  const weatherSearchForm = document.getElementById("weather-search-form");
+  const weatherSearchInput = document.getElementById("weather-search-input");
+  const weatherSearchStatus = document.getElementById("weather-search-status");
+  const weatherSearchResults = document.getElementById("weather-search-results");
+  const weatherResetHelsinkiBtn = document.getElementById("weather-reset-helsinki");
+
+  // Contact copy email refs
+  const contactEmailEl = document.getElementById("contact-email");
+  const copyEmailBtn = document.getElementById("copy-email-btn");
+  const copyEmailStatus = document.getElementById("copy-email-status");
+
+  // Playful shutdown overlay refs
+  const shutdownOverlay = document.getElementById("shutdown-overlay");
+  const shutdownRestartBtn = document.getElementById("shutdown-restart-btn");
+  let shutdownTimer = null;
 
   const WEATHER_MAX_AGE_MS = 10 * 60 * 1000; // 10 minutes
-  let weatherCache = { timestamp: 0, data: null };
+  const DEFAULT_WEATHER_LOCATION = {
+    name: "Helsinki",
+    region: "",
+    country: "FI",
+    latitude: 60.1699,
+    longitude: 24.9384
+  };
+  let currentWeatherLocation = { ...DEFAULT_WEATHER_LOCATION };
+  let weatherCache = { key: "", timestamp: 0, data: null };
+
+  function formatLocationLabel(loc) {
+    const parts = [loc.name];
+    if (loc.country) {
+      parts.push(loc.country);
+    }
+    return parts.join(", ");
+  }
+
+  function getLocationKey(loc) {
+    return `${Number(loc.latitude).toFixed(4)},${Number(loc.longitude).toFixed(4)}`;
+  }
 
   const weatherLookup = {
     0: { text: "Clear sky", emoji: "☀️" },
@@ -138,20 +178,27 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
 
+    if (weatherLocationEl) {
+      weatherLocationEl.textContent = formatLocationLabel(currentWeatherLocation);
+    }
+
     if (weatherNoteEl) {
-      weatherNoteEl.textContent = "Live Helsinki weather via Open-Meteo.";
+      weatherNoteEl.textContent = `Live ${currentWeatherLocation.name} weather via Open-Meteo.`;
     }
   }
 
   async function fetchWeatherData() {
-    setWeatherStatus("Loading Helsinki weather...");
-    const url = "https://api.open-meteo.com/v1/forecast?latitude=60.1699&longitude=24.9384&current_weather=true&daily=temperature_2m_max,temperature_2m_min,weathercode&forecast_days=3&timezone=auto";
+    const loc = currentWeatherLocation;
+    const locLabel = formatLocationLabel(loc);
+    if (weatherLocationEl) weatherLocationEl.textContent = locLabel;
+    setWeatherStatus(`Loading ${loc.name} weather...`);
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(loc.latitude)}&longitude=${encodeURIComponent(loc.longitude)}&current_weather=true&daily=temperature_2m_max,temperature_2m_min,weathercode&forecast_days=3&timezone=auto`;
 
     try {
       const res = await fetch(url);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = await res.json();
-      weatherCache = { timestamp: Date.now(), data: json };
+      weatherCache = { key: getLocationKey(loc), timestamp: Date.now(), data: json };
       renderWeather(json);
     } catch (err) {
       setWeatherStatus("Could not fetch weather.");
@@ -161,14 +208,135 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function loadWeather(force = false) {
     const age = Date.now() - weatherCache.timestamp;
-    if (!force && weatherCache.data && age < WEATHER_MAX_AGE_MS) {
+    const currentKey = getLocationKey(currentWeatherLocation);
+    if (!force && weatherCache.data && weatherCache.key === currentKey && age < WEATHER_MAX_AGE_MS) {
       renderWeather(weatherCache.data);
     } else {
       fetchWeatherData();
     }
   }
 
+  function selectWeatherLocation(loc) {
+    currentWeatherLocation = {
+      name: loc.name,
+      region: loc.region || "",
+      country: loc.country || "",
+      latitude: loc.latitude,
+      longitude: loc.longitude
+    };
+    openWindowById("weather-window");
+    loadWeather(true);
+    if (weatherSearchStatus) {
+      weatherSearchStatus.textContent = `Showing weather for ${formatLocationLabel(currentWeatherLocation)}.`;
+    }
+  }
+
+  async function searchWeatherCities(query) {
+    const trimmed = query.trim();
+    if (!trimmed) {
+      if (weatherSearchStatus) weatherSearchStatus.textContent = "Please enter a city name.";
+      if (weatherSearchResults) weatherSearchResults.innerHTML = "";
+      return;
+    }
+
+    if (weatherSearchStatus) weatherSearchStatus.textContent = `Searching for "${trimmed}"...`;
+    if (weatherSearchResults) weatherSearchResults.innerHTML = "";
+
+    const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(trimmed)}&count=6&language=en&format=json`;
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      const results = json.results || [];
+
+      if (results.length === 0) {
+        if (weatherSearchStatus) weatherSearchStatus.textContent = `No cities found for "${trimmed}".`;
+        return;
+      }
+
+      if (weatherSearchStatus) {
+        weatherSearchStatus.textContent = `Found ${results.length} match${results.length === 1 ? "" : "es"}. Click a city to load it:`;
+      }
+
+      if (weatherSearchResults) {
+        results.forEach(place => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "weather-result-btn";
+
+          const title = document.createElement("span");
+          title.textContent = place.name;
+
+          const sub = document.createElement("span");
+          sub.className = "weather-result-sub";
+          const details = [place.admin1, place.country].filter(Boolean).join(", ");
+          sub.textContent = details || `${place.latitude.toFixed(2)}, ${place.longitude.toFixed(2)}`;
+
+          btn.appendChild(title);
+          btn.appendChild(sub);
+
+          btn.addEventListener("click", () => {
+            selectWeatherLocation({
+              name: place.name,
+              region: place.admin1 || "",
+              country: place.country_code || place.country || "",
+              latitude: place.latitude,
+              longitude: place.longitude
+            });
+          });
+
+          weatherSearchResults.appendChild(btn);
+        });
+      }
+    } catch (err) {
+      if (weatherSearchStatus) {
+        weatherSearchStatus.textContent = "City search failed. Check your connection and try again.";
+      }
+    }
+  }
+
   let zIndexCounter = 10;
+  let windowCascadeIndex = 0;
+
+  function positionWindowStaggered(win, anchorWin = null) {
+    if (win.dataset.positioned === "true") return;
+
+    const taskbarHeight = 32;
+    const margin = 12;
+    const winWidth = win.offsetWidth || 360;
+    const winHeight = win.offsetHeight || 260;
+    const maxLeft = Math.max(margin, window.innerWidth - winWidth - margin);
+    const maxTop = Math.max(margin, window.innerHeight - taskbarHeight - winHeight - margin);
+
+    let left;
+    let top;
+
+    if (anchorWin && anchorWin.style.display !== "none" && window.innerWidth > 600) {
+      const anchorRect = anchorWin.getBoundingClientRect();
+      const preferredRight = anchorRect.right + 16;
+      if (preferredRight + winWidth + margin <= window.innerWidth) {
+        left = preferredRight;
+        top = anchorRect.top + 24;
+      } else {
+        left = anchorRect.left + 32;
+        top = anchorRect.top + 32;
+      }
+    } else if (window.innerWidth <= 600) {
+      const step = windowCascadeIndex % 5;
+      windowCascadeIndex += 1;
+      left = Math.max(8, Math.round((window.innerWidth - winWidth) / 2));
+      top = 48 + step * 18;
+    } else {
+      const step = windowCascadeIndex % 6;
+      windowCascadeIndex += 1;
+      left = 130 + step * 28;
+      top = 56 + step * 28;
+    }
+
+    win.style.left = `${Math.max(margin, Math.min(maxLeft, Math.round(left)))}px`;
+    win.style.top = `${Math.max(margin, Math.min(maxTop, Math.round(top)))}px`;
+    win.dataset.positioned = "true";
+  }
 
   function activateWindow(win) {
     zIndexCounter += 1;
@@ -207,12 +375,13 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // NEW: helper to open a window by id (used by icons + Start menu)
-  function openWindowById(id) {
+  function openWindowById(id, options = {}) {
     if (!id) return;
     const win = document.getElementById(id);
     if (!win) return;
     win.style.display = "block";
     win.dataset.minimized = "false";
+    positionWindowStaggered(win, options.anchorWin || null);
     ensureTaskbarButton(win);
     activateWindow(win);
   }
@@ -261,7 +430,9 @@ document.addEventListener("DOMContentLoaded", () => {
     let offsetY = 0;
 
     titlebar.addEventListener("mousedown", (e) => {
+      if (e.target.closest(".window-controls")) return;
       isDragging = true;
+      win.dataset.positioned = "true";
       const rect = win.getBoundingClientRect();
       offsetX = e.clientX - rect.left;
       offsetY = e.clientY - rect.top;
@@ -270,8 +441,10 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     titlebar.addEventListener("touchstart", (e) => {
+      if (e.target.closest(".window-controls")) return;
       const point = getPoint(e);
       isDragging = true;
+      win.dataset.positioned = "true";
       const rect = win.getBoundingClientRect();
       offsetX = point.x - rect.left;
       offsetY = point.y - rect.top;
@@ -568,22 +741,128 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // NEW: "Shut Down..." closes the site (best-effort)
+  // Weather sub-window & refresh actions
+  if (openWeatherSearchBtn) {
+    openWeatherSearchBtn.addEventListener("click", () => {
+      const weatherWin = document.getElementById("weather-window");
+      openWindowById("weather-search-window", { anchorWin: weatherWin });
+      if (weatherSearchInput) {
+        weatherSearchInput.focus();
+      }
+    });
+  }
+
+  if (weatherRefreshBtn) {
+    weatherRefreshBtn.addEventListener("click", () => {
+      loadWeather(true);
+    });
+  }
+
+  if (weatherSearchForm && weatherSearchInput) {
+    weatherSearchForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      searchWeatherCities(weatherSearchInput.value);
+    });
+  }
+
+  if (weatherResetHelsinkiBtn) {
+    weatherResetHelsinkiBtn.addEventListener("click", () => {
+      if (weatherSearchInput) weatherSearchInput.value = "";
+      if (weatherSearchResults) weatherSearchResults.innerHTML = "";
+      selectWeatherLocation(DEFAULT_WEATHER_LOCATION);
+    });
+  }
+
+  // Copy email to clipboard in Contact window
+  if (copyEmailBtn && contactEmailEl) {
+    let copyResetTimer = null;
+
+    copyEmailBtn.addEventListener("click", async () => {
+      const email = contactEmailEl.textContent.trim();
+      let copied = false;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(email);
+          copied = true;
+        } catch (err) {
+          copied = false;
+        }
+      }
+
+      if (!copied) {
+        const tempInput = document.createElement("textarea");
+        tempInput.value = email;
+        tempInput.setAttribute("readonly", "");
+        tempInput.style.position = "fixed";
+        tempInput.style.opacity = "0";
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        try {
+          copied = document.execCommand("copy");
+        } catch (err) {
+          copied = false;
+        }
+        document.body.removeChild(tempInput);
+      }
+
+      copyEmailBtn.textContent = copied ? "Copied!" : "Copy failed";
+      if (copyEmailStatus) {
+        copyEmailStatus.textContent = copied ? "Copied to clipboard" : "Select email manually";
+      }
+
+      if (copyResetTimer) clearTimeout(copyResetTimer);
+      copyResetTimer = setTimeout(() => {
+        copyEmailBtn.textContent = "Copy";
+        if (copyEmailStatus) copyEmailStatus.textContent = "";
+      }, 2000);
+    });
+  }
+
+  // Playful XP "Shut Down..." screen with Restart option
+  function triggerPlayfulShutdown() {
+    if (!shutdownOverlay) return;
+    if (shutdownTimer) clearTimeout(shutdownTimer);
+
+    shutdownOverlay.classList.remove("stage-complete");
+    shutdownOverlay.classList.add("visible", "stage-progress");
+    shutdownOverlay.setAttribute("aria-hidden", "false");
+
+    shutdownTimer = setTimeout(() => {
+      shutdownOverlay.classList.remove("stage-progress");
+      shutdownOverlay.classList.add("stage-complete");
+      if (shutdownRestartBtn) {
+        shutdownRestartBtn.focus();
+      }
+    }, 1200);
+  }
+
+  function restartFromShutdown() {
+    if (!shutdownOverlay) return;
+    if (shutdownTimer) {
+      clearTimeout(shutdownTimer);
+      shutdownTimer = null;
+    }
+    shutdownOverlay.classList.remove("visible", "stage-progress", "stage-complete");
+    shutdownOverlay.setAttribute("aria-hidden", "true");
+
+    const anyVisible = Array.from(windows).some(w => w.style.display === "block");
+    if (!anyVisible) {
+      openWindowById("profile-window");
+    }
+  }
+
   if (shutdownBtn) {
     shutdownBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      closeStartMenu(); // CHANGED: use helper
+      closeStartMenu();
+      triggerPlayfulShutdown();
+    });
+  }
 
-      // try to close the window (works reliably for windows opened by script)
-      try {
-        window.open("", "_self");
-        window.close();
-      } catch (err) {
-        // ignore
-      }
-
-      // fallback: navigate to blank page (effectively "closing" the site)
-      window.location.href = "about:blank";
+  if (shutdownRestartBtn) {
+    shutdownRestartBtn.addEventListener("click", () => {
+      restartFromShutdown();
     });
   }
 

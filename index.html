@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="description" content="Windows XP-style portfolio desktop for Ilja Malinin with projects, contact, live weather, and a cat site preview." />
-  <title>Ilja |  Portfolio</title>
+  <title>Ilja | Portfolio</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -76,6 +76,25 @@
       <div class="window-content projects-content">
         <h2>Projects</h2>
         <p>Selected work:</p>
+
+        <div class="project-item">
+          <h3>FIDO2 Sandbox &amp; Squarespace Migration - SpearID (Bachelor's Thesis)</h3>
+          <p>
+            Haaga-Helia, Helsinki - Functional Bachelor's thesis for Spear Innovations Oy Ltd, a Finnish cybersecurity company developing physical SpearID security keys (USB-A, USB-C, and USB-C Nano). Built a browser-based FIDO2/WebAuthn sandbox where visitors can safely test security keys without storing any data, alongside migrating the company website to Squarespace.
+          </p>
+          <p>
+            <strong>Contribution:</strong> Implemented a JavaScript WebAuthn integration using the browser's native authentication API for live cryptographic handshakes. Built 5-language support (FI, EN, DE, SV, FR) by extending the Tradokk method into a custom brand-aligned dropdown menu, and refined responsiveness and typography with custom CSS.
+          </p>
+          <p>
+            <strong>Result:</strong> Delivered a modern, visually cohesive multilingual website and interactive testing sandbox that supports sales and marketing while teaching customers how passwordless security keys work.
+          </p>
+          <p>
+            <strong>Tech:</strong> FIDO2, WebAuthn, JavaScript, Squarespace, HTML/CSS, multilingual architecture
+          </p>
+          <p>
+            <a href="https://www.theseus.fi/items/a00d5456-422c-4c34-935e-79cbf0fd740a" target="_blank" rel="noopener noreferrer">Read thesis on Theseus</a>
+          </p>
+        </div>
 
         <div class="project-item">
           <h3>AI Chatbot Rollout (Client)</h3>
@@ -157,16 +176,51 @@
       <div class="window-content">
         <h2>Local Weather</h2>
         <div class="weather-summary">
-          <div class="weather-location">Helsinki, FI</div>
+          <div class="weather-location" id="weather-location">Helsinki, FI</div>
           <div class="weather-temp" id="weather-temp">--°C</div>
           <div class="weather-condition" id="weather-condition">Loading...</div>
           <div class="weather-meta" id="weather-meta"></div>
           <div class="weather-emoji" id="weather-emoji">⛅</div>
         </div>
 
+        <div class="weather-actions">
+          <button type="button" class="xp-button" id="open-weather-search">Search City...</button>
+          <button type="button" class="xp-button" id="weather-refresh">Refresh</button>
+        </div>
+
         <div class="weather-forecast" id="weather-forecast"></div>
 
         <p class="weather-note" id="weather-note">Fetching live data from Open-Meteo...</p>
+      </div>
+    </div>
+
+    <!-- Weather search sub-window -->
+    <div class="window" id="weather-search-window">
+      <div class="window-titlebar">
+        <span class="window-title">Weather - Search City</span>
+        <div class="window-controls">
+          <button class="btn-minimize" aria-label="Minimize">_</button>
+          <button class="btn-close" aria-label="Close">X</button>
+        </div>
+      </div>
+      <div class="window-content weather-search-content">
+        <h2>Search City</h2>
+        <p>Find a city to update the Weather window:</p>
+        <form class="weather-search-form" id="weather-search-form">
+          <input
+            type="text"
+            class="xp-input"
+            id="weather-search-input"
+            placeholder="e.g. Helsinki, Tokyo, Madrid"
+            autocomplete="off"
+          />
+          <button type="submit" class="xp-button">Search</button>
+        </form>
+        <div class="weather-search-shortcuts">
+          <button type="button" class="xp-button" id="weather-reset-helsinki">Reset to Helsinki</button>
+        </div>
+        <p class="weather-search-status" id="weather-search-status">Enter a city name to search via Open-Meteo.</p>
+        <div class="weather-search-results" id="weather-search-results"></div>
       </div>
     </div>
 
@@ -206,9 +260,11 @@
           Want to get in touch? Use any of the options below:
         </p>
         <ul class="xp-list">
-          <li>
+          <li class="contact-email-row">
             <strong>Email:</strong>
-            <a href="mailto:iljamalinin1@gmail.com">iljamalinin1@gmail.com</a>
+            <span class="contact-email-address" id="contact-email">iljamalinin1@gmail.com</span>
+            <button type="button" class="xp-button" id="copy-email-btn">Copy</button>
+            <span class="copy-email-status" id="copy-email-status" aria-live="polite"></span>
           </li>
           <li>
             <strong>LinkedIn:</strong>
@@ -248,6 +304,27 @@
 
     <div class="taskbar-windows" id="taskbar-windows"></div>
     <div class="taskbar-clock" id="taskbar-clock">--</div>
+  </div>
+
+  <!-- Playful XP Shutdown Overlay -->
+  <div class="shutdown-overlay" id="shutdown-overlay" aria-hidden="true">
+    <div class="shutdown-screen shutdown-progress" id="shutdown-progress">
+      <div class="shutdown-bar shutdown-bar-top"></div>
+      <div class="shutdown-center">
+        <div class="shutdown-brand">Ilja OS</div>
+        <p class="shutdown-message">Ilja OS is shutting down...</p>
+        <div class="shutdown-loader" aria-hidden="true">
+          <div class="shutdown-loader-bar"></div>
+        </div>
+      </div>
+      <div class="shutdown-bar shutdown-bar-bottom"></div>
+    </div>
+
+    <div class="shutdown-screen shutdown-complete" id="shutdown-complete">
+      <p class="shutdown-safe-text">It is now safe to turn off Ilja OS.</p>
+      <p class="shutdown-subtext">(Just kidding — click below to boot back into the portfolio.)</p>
+      <button type="button" class="xp-button shutdown-restart-btn" id="shutdown-restart-btn">Restart Ilja OS</button>
+    </div>
   </div>
 
   <script src="script.js"></script>
