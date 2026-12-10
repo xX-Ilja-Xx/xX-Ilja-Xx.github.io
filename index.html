@@ -298,7 +298,6 @@
       <button class="start-menu-item" id="start-projects">Projects</button>
       <button class="start-menu-item" id="start-contact">Contact</button>
       <button class="start-menu-item" id="start-weather">Weather</button>
-      <button class="start-menu-item" id="start-calendar">Calendar</button>
       <hr class="start-menu-separator" />
       <button class="start-menu-item" id="start-shutdown">Shut Down...</button>
     </div>
@@ -306,73 +305,55 @@
     <div class="taskbar-windows" id="taskbar-windows"></div>
     <div class="taskbar-clock" id="taskbar-clock" role="button" tabindex="0" aria-expanded="false" aria-controls="calendar-menu" title="Click to open Calendar">--</div>
 
-    <!-- Classic OS Calendar flyout menu (anchored above taskbar clock) -->
+    <!-- Classic OS Calendar popup (anchored above taskbar clock) -->
     <div class="calendar-menu" id="calendar-menu" role="dialog" aria-label="Calendar">
-      <div class="calendar-menu-header">
-        <span>Date &amp; Time</span>
-        <button type="button" class="calendar-menu-close" id="calendar-menu-close" aria-label="Close calendar">X</button>
+      <div class="calendar-clock-banner">
+        <div class="calendar-live-time" id="calendar-live-time">--:--:--</div>
+        <div class="calendar-live-date" id="calendar-live-date">Loading date...</div>
       </div>
-      <div class="calendar-menu-body">
-        <div class="calendar-clock-banner">
-          <div class="calendar-live-time" id="calendar-live-time">--:--:--</div>
-          <div class="calendar-live-date" id="calendar-live-date">Loading date...</div>
-        </div>
 
-        <div class="calendar-toolbar">
-          <button type="button" class="xp-button calendar-nav-btn" id="calendar-prev-month" aria-label="Previous month">&lt;</button>
-          <select class="xp-select" id="calendar-month-select" aria-label="Month">
-            <option value="0">January</option>
-            <option value="1">February</option>
-            <option value="2">March</option>
-            <option value="3">April</option>
-            <option value="4">May</option>
-            <option value="5">June</option>
-            <option value="6">July</option>
-            <option value="7">August</option>
-            <option value="8">September</option>
-            <option value="9">October</option>
-            <option value="10">November</option>
-            <option value="11">December</option>
-          </select>
-          <input
-            type="number"
-            class="xp-input calendar-year-input"
-            id="calendar-year-input"
-            min="1970"
-            max="2100"
-            aria-label="Year"
-          />
-          <button type="button" class="xp-button calendar-nav-btn" id="calendar-next-month" aria-label="Next month">&gt;</button>
-          <button type="button" class="xp-button" id="calendar-today-btn">Today</button>
-        </div>
+      <div class="calendar-toolbar">
+        <button type="button" class="xp-button calendar-nav-btn" id="calendar-prev-month" aria-label="Previous month">&lt;</button>
+        <select class="xp-select" id="calendar-month-select" aria-label="Month">
+          <option value="0">January</option>
+          <option value="1">February</option>
+          <option value="2">March</option>
+          <option value="3">April</option>
+          <option value="4">May</option>
+          <option value="5">June</option>
+          <option value="6">July</option>
+          <option value="7">August</option>
+          <option value="8">September</option>
+          <option value="9">October</option>
+          <option value="10">November</option>
+          <option value="11">December</option>
+        </select>
+        <input
+          type="number"
+          class="xp-input calendar-year-input"
+          id="calendar-year-input"
+          min="1970"
+          max="2100"
+          aria-label="Year"
+        />
+        <button type="button" class="xp-button calendar-nav-btn" id="calendar-next-month" aria-label="Next month">&gt;</button>
+      </div>
 
-        <div class="calendar-weekdays" aria-hidden="true">
-          <span>Mon</span>
-          <span>Tue</span>
-          <span>Wed</span>
-          <span>Thu</span>
-          <span>Fri</span>
-          <span>Sat</span>
-          <span>Sun</span>
-        </div>
+      <div class="calendar-weekdays" aria-hidden="true">
+        <span>Mon</span>
+        <span>Tue</span>
+        <span>Wed</span>
+        <span>Thu</span>
+        <span>Fri</span>
+        <span>Sat</span>
+        <span>Sun</span>
+      </div>
 
-        <div class="calendar-grid" id="calendar-grid"></div>
+      <div class="calendar-grid" id="calendar-grid"></div>
 
-        <div class="calendar-notes-panel">
-          <div class="calendar-selected-label" id="calendar-selected-label">Selected date</div>
-          <form class="calendar-note-form" id="calendar-note-form">
-            <input
-              type="text"
-              class="xp-input"
-              id="calendar-note-input"
-              placeholder="Add a quick note for this day..."
-              maxlength="120"
-              autocomplete="off"
-            />
-            <button type="submit" class="xp-button">Add</button>
-          </form>
-          <ul class="calendar-notes-list" id="calendar-notes-list"></ul>
-        </div>
+      <div class="calendar-footer">
+        <div class="calendar-selected-info" id="calendar-selected-info">Today</div>
+        <button type="button" class="xp-button calendar-today-btn" id="calendar-today-btn">Today</button>
       </div>
     </div>
   </div>

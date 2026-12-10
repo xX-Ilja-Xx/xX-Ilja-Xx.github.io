@@ -724,93 +724,57 @@ body {
   outline: 1px solid #316ac5;
 }
 
-/* Classic OS Calendar flyout menu (bottom-right above taskbar clock) */
+/* Classic OS Calendar popup (bottom-right above taskbar clock) */
 .calendar-menu {
   position: fixed;
   right: 2px;
   bottom: 32px;
-  width: 340px;
+  width: 280px;
   max-width: calc(100vw - 8px);
-  max-height: calc(100vh - 42px);
   background: #ece9d8;
   border: 2px solid #0b2f6a;
-  box-shadow: -2px -2px 10px rgba(0, 0, 0, 0.45), 3px 3px 10px rgba(0, 0, 0, 0.55);
+  box-shadow: -2px -2px 10px rgba(0, 0, 0, 0.35), 3px 3px 10px rgba(0, 0, 0, 0.5);
   display: none;
   flex-direction: column;
+  padding: 10px;
   font-size: 13px;
   z-index: 10001;
-  overflow: hidden;
 }
 
 .calendar-menu.visible {
   display: flex;
 }
 
-.calendar-menu-header {
-  height: 26px;
-  background: linear-gradient(to right, #0a246a, #3a6ea5);
-  color: #ffffff;
-  font-weight: bold;
-  font-size: 13px;
-  padding: 0 4px 0 8px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-shrink: 0;
-}
-
-.calendar-menu-close {
-  width: 18px;
-  height: 18px;
-  border: 1px solid #ffffff;
-  background: #d4d0c8;
-  font-size: 11px;
-  line-height: 14px;
-  padding: 0;
-  cursor: pointer;
-}
-
-.calendar-menu-close:hover {
-  background: #f1efe7;
-}
-
-.calendar-menu-body {
-  padding: 10px;
-  overflow-y: auto;
-}
-
 /* Calendar content */
 .calendar-clock-banner {
   background: linear-gradient(180deg, #e8f1ff, #d4e2ff);
   border: 1px solid #9bb6e4;
-  border-radius: 5px;
-  padding: 8px 10px;
-  margin-bottom: 10px;
+  border-radius: 4px;
+  padding: 6px 8px;
+  margin-bottom: 8px;
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
+  flex-direction: column;
+  gap: 2px;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
 }
 
 .calendar-live-time {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: bold;
   color: #0a246a;
   font-variant-numeric: tabular-nums;
 }
 
 .calendar-live-date {
-  font-size: 12px;
+  font-size: 11px;
   color: #2f4c8b;
-  text-align: right;
 }
 
 .calendar-toolbar {
   display: flex;
   align-items: center;
   gap: 4px;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .calendar-toolbar .xp-select {
@@ -819,13 +783,13 @@ body {
 }
 
 .calendar-year-input {
-  flex: 0 0 64px;
-  width: 64px;
+  flex: 0 0 60px;
+  width: 60px;
   text-align: center;
 }
 
 .calendar-nav-btn {
-  padding: 3px 8px;
+  padding: 3px 7px;
   font-weight: bold;
 }
 
@@ -833,14 +797,14 @@ body {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   gap: 2px;
-  margin-bottom: 4px;
+  margin-bottom: 3px;
   text-align: center;
   font-size: 11px;
   font-weight: bold;
   color: #0a246a;
   background: #dfe8f8;
   border: 1px solid #b5c7e6;
-  padding: 4px 0;
+  padding: 3px 0;
 }
 
 .calendar-grid {
@@ -850,12 +814,11 @@ body {
   background: #ffffff;
   border: 1px solid #7f9db9;
   padding: 4px;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .calendar-day {
-  position: relative;
-  height: 30px;
+  height: 26px;
   border: 1px solid transparent;
   border-radius: 2px;
   background: transparent;
@@ -894,77 +857,23 @@ body {
   font-weight: bold;
 }
 
-.calendar-day.has-note::after {
-  content: "";
-  position: absolute;
-  bottom: 3px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: #0a7f22;
-}
-
-.calendar-day.is-selected.has-note::after {
-  background: #ffe082;
-}
-
-.calendar-notes-panel {
-  border-top: 1px solid #c0c0c0;
-  padding-top: 8px;
-}
-
-.calendar-selected-label {
-  font-size: 12px;
-  font-weight: bold;
-  color: #0a246a;
-  margin-bottom: 6px;
-}
-
-.calendar-note-form {
-  display: flex;
-  gap: 6px;
-  margin-bottom: 6px;
-}
-
-.calendar-notes-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  max-height: 110px;
-  overflow-y: auto;
-}
-
-.calendar-note-item {
+.calendar-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  background: #f6f7fb;
-  border: 1px solid #c9d5ef;
-  border-radius: 3px;
-  padding: 4px 6px;
-  font-size: 12px;
+  border-top: 1px solid #c0c0c0;
+  padding-top: 7px;
 }
 
-.calendar-note-text {
-  word-break: break-word;
-}
-
-.calendar-note-delete {
-  padding: 1px 6px;
+.calendar-selected-info {
   font-size: 11px;
-  flex-shrink: 0;
+  color: #2f4c8b;
+  line-height: 1.3;
 }
 
-.calendar-notes-empty {
-  font-size: 12px;
-  color: #666666;
-  font-style: italic;
+.calendar-today-btn {
+  flex-shrink: 0;
 }
 
 /* Contact email copy row */
