@@ -1287,7 +1287,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }, prefersReducedMotion ? 0 : 360);
     }
 
-    setTimeout(dismissWelcomeSplash, prefersReducedMotion ? 150 : 750);
+    setTimeout(dismissWelcomeSplash, prefersReducedMotion ? 150 : 850);
     welcomeSplashEl.addEventListener("click", dismissWelcomeSplash);
     document.addEventListener("keydown", dismissWelcomeSplash, { once: true });
   }
