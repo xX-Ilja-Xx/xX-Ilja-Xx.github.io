@@ -967,7 +967,14 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // XP "Shut Down..." animation, then close the site (matches original behavior within click activation window)
+  // XP "Shut Down..." animation (2.5s), then close the site across browsers
+  const SHUTDOWN_SUBMESSAGES = [
+    "bai bai :P please hire me",
+    "already leaving??? ... hire me maybe? :P",
+    ""
+  ];
+  const shutdownSubmessageEl = document.getElementById("shutdown-submessage");
+
   function closeSiteNow() {
     try {
       window.open("", "_self");
@@ -976,8 +983,12 @@ document.addEventListener("DOMContentLoaded", () => {
       // ignore
     }
 
-    // fallback: navigate to blank page (effectively "closing" the site)
-    window.location.href = "about:blank";
+    // Cross-browser fallback when window.close() is blocked
+    try {
+      window.location.replace("about:blank");
+    } catch (err) {
+      window.location.href = "about:blank";
+    }
   }
 
   function triggerShutdown() {
@@ -987,13 +998,18 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     if (shutdownTimer) clearTimeout(shutdownTimer);
 
+    if (shutdownSubmessageEl) {
+      const msg = SHUTDOWN_SUBMESSAGES[Math.floor(Math.random() * SHUTDOWN_SUBMESSAGES.length)];
+      shutdownSubmessageEl.textContent = msg;
+    }
+
     closeCalendarMenu();
     shutdownOverlay.classList.add("visible", "stage-progress");
     shutdownOverlay.setAttribute("aria-hidden", "false");
 
     shutdownTimer = setTimeout(() => {
       closeSiteNow();
-    }, 950);
+    }, 2500);
   }
 
   if (shutdownBtn) {
