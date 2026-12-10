@@ -1145,6 +1145,10 @@ body {
   animation: xp-snake-glide 1.35s step-end infinite;
 }
 
+.shutdown-overlay .xp-boot-snake {
+  animation-duration: 0.9s;
+}
+
 .xp-boot-block {
   display: block;
   width: 12px;

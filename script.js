@@ -967,14 +967,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // XP "Shut Down..." animation, then close the site (best-effort)
+  // XP "Shut Down..." animation, then close the site (matches original behavior within click activation window)
   function closeSiteNow() {
-    try {
-      window.close();
-    } catch (err) {
-      // ignore
-    }
-
     try {
       window.open("", "_self");
       window.close();
@@ -982,19 +976,8 @@ document.addEventListener("DOMContentLoaded", () => {
       // ignore
     }
 
-    // Fallback when browsers block closing a user-opened tab
-    try {
-      window.location.replace("about:blank");
-    } catch (err) {
-      window.location.href = "about:blank";
-    }
-
-    // Last-resort visual power-off if navigation to about:blank is blocked
-    setTimeout(() => {
-      document.documentElement.style.background = "#000000";
-      document.body.innerHTML = "";
-      document.body.style.background = "#000000";
-    }, 150);
+    // fallback: navigate to blank page (effectively "closing" the site)
+    window.location.href = "about:blank";
   }
 
   function triggerShutdown() {
@@ -1010,7 +993,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     shutdownTimer = setTimeout(() => {
       closeSiteNow();
-    }, 1900);
+    }, 950);
   }
 
   if (shutdownBtn) {
