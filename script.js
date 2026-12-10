@@ -213,7 +213,7 @@ document.addEventListener("DOMContentLoaded", () => {
       renderWeather(json);
     } catch (err) {
       setWeatherStatus("Could not fetch weather.");
-      if (weatherNoteEl) weatherNoteEl.textContent = "Open-Meteo request failed; retry in a bit.";
+      if (weatherNoteEl) weatherNoteEl.textContent = "Open-Meteo request failed. Please try again in a moment.";
     }
   }
 
