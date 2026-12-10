@@ -51,8 +51,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const shutdownRestartBtn = document.getElementById("shutdown-restart-btn");
   let shutdownTimer = null;
 
-  // Calendar refs
-  const calendarIconDayEl = document.getElementById("calendar-icon-day");
+  // Calendar flyout menu refs
+  const calendarMenu = document.getElementById("calendar-menu");
+  const calendarMenuCloseBtn = document.getElementById("calendar-menu-close");
   const calendarLiveTimeEl = document.getElementById("calendar-live-time");
   const calendarLiveDateEl = document.getElementById("calendar-live-date");
   const calendarPrevBtn = document.getElementById("calendar-prev-month");
@@ -707,6 +708,9 @@ document.addEventListener("DOMContentLoaded", () => {
     startButton.addEventListener("click", (e) => {
       e.stopPropagation();
       const willShow = !startMenu.classList.contains("visible");
+      if (willShow) {
+        closeCalendarMenu();
+      }
       startMenu.classList.toggle("visible", willShow);
       startButton.classList.toggle("active", willShow);
     });
@@ -749,19 +753,35 @@ document.addEventListener("DOMContentLoaded", () => {
   if (startCalendar) {
     startCalendar.addEventListener("click", (e) => {
       e.stopPropagation();
-      openWindowById("calendar-window");
       closeStartMenu();
+      openCalendarMenu();
     });
   }
 
-  // close Start menu when clicking anywhere else
+  // close Start menu and Calendar flyout menu when clicking anywhere else
   document.addEventListener("click", (e) => {
-    if (!startMenu || !startButton) return;
-    if (
-      !startMenu.contains(e.target) &&
-      !startButton.contains(e.target)
-    ) {
-      closeStartMenu(); // CHANGED: use helper
+    if (startMenu && startButton) {
+      if (
+        !startMenu.contains(e.target) &&
+        !startButton.contains(e.target)
+      ) {
+        closeStartMenu(); // CHANGED: use helper
+      }
+    }
+    if (calendarMenu && clockEl) {
+      if (
+        !calendarMenu.contains(e.target) &&
+        !clockEl.contains(e.target)
+      ) {
+        closeCalendarMenu();
+      }
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      closeStartMenu();
+      closeCalendarMenu();
     }
   });
 
@@ -963,9 +983,6 @@ document.addEventListener("DOMContentLoaded", () => {
         month: "long",
         year: "numeric"
       });
-    }
-    if (calendarIconDayEl) {
-      calendarIconDayEl.textContent = String(now.getDate());
     }
   }
 
@@ -1169,17 +1186,45 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  function toggleCalendarFromTaskbar() {
-    const calWin = document.getElementById("calendar-window");
-    if (!calWin) return;
-    if (calWin.style.display === "block" && calWin.classList.contains("active")) {
-      calWin.style.display = "none";
-      calWin.dataset.minimized = "true";
-      const btn = taskbarWindows.querySelector('[data-window-id="calendar-window"]');
-      if (btn) btn.classList.add("inactive");
+  function openCalendarMenu() {
+    if (!calendarMenu || !clockEl) return;
+    closeStartMenu();
+    updateCalendarLiveClock();
+    renderCalendarGrid();
+    renderCalendarNotes();
+    calendarMenu.classList.add("visible");
+    clockEl.classList.add("active");
+    clockEl.setAttribute("aria-expanded", "true");
+  }
+
+  function closeCalendarMenu() {
+    if (!calendarMenu || !clockEl) return;
+    calendarMenu.classList.remove("visible");
+    clockEl.classList.remove("active");
+    clockEl.setAttribute("aria-expanded", "false");
+  }
+
+  function toggleCalendarFromTaskbar(e) {
+    if (e) e.stopPropagation();
+    if (!calendarMenu) return;
+    if (calendarMenu.classList.contains("visible")) {
+      closeCalendarMenu();
     } else {
-      openWindowById("calendar-window");
+      openCalendarMenu();
     }
+  }
+
+  if (calendarMenu) {
+    calendarMenu.addEventListener("click", (e) => {
+      e.stopPropagation();
+    });
+  }
+
+  if (calendarMenuCloseBtn) {
+    calendarMenuCloseBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeCalendarMenu();
+    });
   }
 
   if (clockEl) {
@@ -1187,7 +1232,7 @@ document.addEventListener("DOMContentLoaded", () => {
     clockEl.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
-        toggleCalendarFromTaskbar();
+        toggleCalendarFromTaskbar(e);
       }
     });
   }
