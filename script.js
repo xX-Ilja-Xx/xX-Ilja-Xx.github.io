@@ -993,7 +993,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     shutdownTimer = setTimeout(() => {
       closeSiteNow();
-    }, 1500);
+    }, 1800);
   }
 
   if (shutdownBtn) {
@@ -1287,7 +1287,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }, prefersReducedMotion ? 0 : 360);
     }
 
-    setTimeout(dismissWelcomeSplash, prefersReducedMotion ? 150 : 850);
+    setTimeout(dismissWelcomeSplash, prefersReducedMotion ? 200 : 1100);
     welcomeSplashEl.addEventListener("click", dismissWelcomeSplash);
     document.addEventListener("keydown", dismissWelcomeSplash, { once: true });
   }
