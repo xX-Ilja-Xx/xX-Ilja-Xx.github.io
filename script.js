@@ -46,9 +46,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const copyEmailBtn = document.getElementById("copy-email-btn");
   const copyEmailStatus = document.getElementById("copy-email-status");
 
-  // Playful shutdown overlay refs
+  // Shutdown overlay refs
   const shutdownOverlay = document.getElementById("shutdown-overlay");
-  const shutdownRestartBtn = document.getElementById("shutdown-restart-btn");
   let shutdownTimer = null;
 
   // Calendar flyout menu refs
@@ -863,50 +862,40 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Playful XP "Shut Down..." screen with Restart option
-  function triggerPlayfulShutdown() {
-    if (!shutdownOverlay) return;
+  // XP "Shut Down..." animation, then close the site (best-effort)
+  function closeSiteNow() {
+    try {
+      window.open("", "_self");
+      window.close();
+    } catch (err) {
+      // ignore
+    }
+
+    // fallback: navigate to blank page (effectively "closing" the site)
+    window.location.href = "about:blank";
+  }
+
+  function triggerShutdown() {
+    if (!shutdownOverlay) {
+      closeSiteNow();
+      return;
+    }
     if (shutdownTimer) clearTimeout(shutdownTimer);
 
-    shutdownOverlay.classList.remove("stage-complete");
+    closeCalendarMenu();
     shutdownOverlay.classList.add("visible", "stage-progress");
     shutdownOverlay.setAttribute("aria-hidden", "false");
 
     shutdownTimer = setTimeout(() => {
-      shutdownOverlay.classList.remove("stage-progress");
-      shutdownOverlay.classList.add("stage-complete");
-      if (shutdownRestartBtn) {
-        shutdownRestartBtn.focus();
-      }
-    }, 1200);
-  }
-
-  function restartFromShutdown() {
-    if (!shutdownOverlay) return;
-    if (shutdownTimer) {
-      clearTimeout(shutdownTimer);
-      shutdownTimer = null;
-    }
-    shutdownOverlay.classList.remove("visible", "stage-progress", "stage-complete");
-    shutdownOverlay.setAttribute("aria-hidden", "true");
-
-    const anyVisible = Array.from(windows).some(w => w.style.display === "block");
-    if (!anyVisible) {
-      openWindowById("profile-window");
-    }
+      closeSiteNow();
+    }, 1500);
   }
 
   if (shutdownBtn) {
     shutdownBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       closeStartMenu();
-      triggerPlayfulShutdown();
-    });
-  }
-
-  if (shutdownRestartBtn) {
-    shutdownRestartBtn.addEventListener("click", () => {
-      restartFromShutdown();
+      triggerShutdown();
     });
   }
 
