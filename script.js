@@ -970,14 +970,31 @@ document.addEventListener("DOMContentLoaded", () => {
   // XP "Shut Down..." animation, then close the site (best-effort)
   function closeSiteNow() {
     try {
+      window.close();
+    } catch (err) {
+      // ignore
+    }
+
+    try {
       window.open("", "_self");
       window.close();
     } catch (err) {
       // ignore
     }
 
-    // fallback: navigate to blank page (effectively "closing" the site)
-    window.location.href = "about:blank";
+    // Fallback when browsers block closing a user-opened tab
+    try {
+      window.location.replace("about:blank");
+    } catch (err) {
+      window.location.href = "about:blank";
+    }
+
+    // Last-resort visual power-off if navigation to about:blank is blocked
+    setTimeout(() => {
+      document.documentElement.style.background = "#000000";
+      document.body.innerHTML = "";
+      document.body.style.background = "#000000";
+    }, 150);
   }
 
   function triggerShutdown() {
@@ -993,7 +1010,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     shutdownTimer = setTimeout(() => {
       closeSiteNow();
-    }, 1800);
+    }, 1900);
   }
 
   if (shutdownBtn) {
@@ -1287,7 +1304,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }, prefersReducedMotion ? 0 : 360);
     }
 
-    setTimeout(dismissWelcomeSplash, prefersReducedMotion ? 200 : 1100);
+    setTimeout(dismissWelcomeSplash, prefersReducedMotion ? 200 : 1350);
     welcomeSplashEl.addEventListener("click", dismissWelcomeSplash);
     document.addEventListener("keydown", dismissWelcomeSplash, { once: true });
   }
