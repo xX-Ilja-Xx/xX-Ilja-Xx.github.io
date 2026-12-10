@@ -3,8 +3,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const windows = document.querySelectorAll(".window");
   const taskbarWindows = document.getElementById("taskbar-windows");
   const clockEl = document.getElementById("taskbar-clock");
+  const desktopEl = document.querySelector(".desktop");
   const desktopArea =
-    document.querySelector(".desktop-icons") || document.querySelector(".desktop");
+    document.querySelector(".desktop-icons") || desktopEl;
+  const selectionBoxEl = document.getElementById("selection-box");
+  const welcomeSplashEl = document.getElementById("welcome-splash");
 
   function getPoint(evt) {
     if (evt.touches && evt.touches[0]) {
@@ -529,14 +532,31 @@ document.addEventListener("DOMContentLoaded", () => {
     }, { passive: false });
   });
 
-  // NEW: state for draggable desktop icons
+  // State for desktop icon selection, dragging, and marquee box
   let activeIcon = null;
+  let draggedIcons = [];
+  let iconDragStartX = 0;
+  let iconDragStartY = 0;
+  let iconDidDrag = false;
   let iconOffsetX = 0;
   let iconOffsetY = 0;
   let iconTouchStart = null;
   let iconTouchMoved = false;
 
-  // NEW: make desktop icons draggable within the desktop area
+  let isMarqueeSelecting = false;
+  let marqueeStartX = 0;
+  let marqueeStartY = 0;
+  let marqueePreservedSelection = new Set();
+
+  function clearIconSelection() {
+    icons.forEach(ic => ic.classList.remove("selected"));
+  }
+
+  function selectSingleIcon(targetIcon) {
+    icons.forEach(ic => ic.classList.toggle("selected", ic === targetIcon));
+  }
+
+  // Make desktop icons selectable & draggable within the desktop area
   icons.forEach((icon, index) => {
     icon.style.position = "absolute";
 
@@ -551,16 +571,46 @@ document.addEventListener("DOMContentLoaded", () => {
 
     icon.addEventListener("mousedown", (e) => {
       if (e.button !== 0) return; // left button only
+      e.stopPropagation();
       e.preventDefault();
+
+      if (e.ctrlKey || e.metaKey) {
+        icon.classList.toggle("selected");
+      } else if (!icon.classList.contains("selected")) {
+        selectSingleIcon(icon);
+      }
+
+      if (!desktopArea) return;
+      const desktopRect = desktopArea.getBoundingClientRect();
+      const selectedIcons = Array.from(icons).filter(ic => ic.classList.contains("selected"));
+      const groupToDrag = selectedIcons.includes(icon) ? selectedIcons : [icon];
+
       activeIcon = icon;
-      const rect = icon.getBoundingClientRect();
-      iconOffsetX = e.clientX - rect.left;
-      iconOffsetY = e.clientY - rect.top;
+      iconDragStartX = e.clientX;
+      iconDragStartY = e.clientY;
+      iconDidDrag = false;
+      draggedIcons = groupToDrag.map(ic => {
+        const rect = ic.getBoundingClientRect();
+        return {
+          icon: ic,
+          startLeft: rect.left - desktopRect.left,
+          startTop: rect.top - desktopRect.top,
+          width: rect.width,
+          height: rect.height
+        };
+      });
       document.body.style.userSelect = "none";
+    });
+
+    icon.addEventListener("click", (e) => {
+      if (!iconDidDrag && !e.ctrlKey && !e.metaKey) {
+        selectSingleIcon(icon);
+      }
     });
 
     icon.addEventListener("touchstart", (e) => {
       const point = getPoint(e);
+      selectSingleIcon(icon);
       iconTouchStart = point;
       iconTouchMoved = false;
       activeIcon = icon;
@@ -572,21 +622,80 @@ document.addEventListener("DOMContentLoaded", () => {
     }, { passive: false });
   });
 
+  if (desktopEl && desktopArea) {
+    desktopEl.addEventListener("mousedown", (e) => {
+      if (e.button !== 0) return;
+      if (e.target.closest(".icon, .window, .taskbar, .start-menu, .calendar-menu")) {
+        return;
+      }
+
+      marqueePreservedSelection =
+        e.ctrlKey || e.metaKey
+          ? new Set(Array.from(icons).filter(ic => ic.classList.contains("selected")))
+          : new Set();
+
+      if (!(e.ctrlKey || e.metaKey)) {
+        clearIconSelection();
+      }
+
+      isMarqueeSelecting = true;
+      marqueeStartX = e.clientX;
+      marqueeStartY = e.clientY;
+      document.body.style.userSelect = "none";
+    });
+  }
+
   document.addEventListener("mousemove", (e) => {
-    if (!activeIcon || !desktopArea) return;
+    if (isMarqueeSelecting && desktopArea && selectionBoxEl) {
+      const desktopRect = desktopArea.getBoundingClientRect();
+      const clampedStartX = Math.max(desktopRect.left, Math.min(desktopRect.right, marqueeStartX));
+      const clampedStartY = Math.max(desktopRect.top, Math.min(desktopRect.bottom, marqueeStartY));
+      const curX = Math.max(desktopRect.left, Math.min(desktopRect.right, e.clientX));
+      const curY = Math.max(desktopRect.top, Math.min(desktopRect.bottom, e.clientY));
+
+      const left = Math.min(clampedStartX, curX);
+      const top = Math.min(clampedStartY, curY);
+      const right = Math.max(clampedStartX, curX);
+      const bottom = Math.max(clampedStartY, curY);
+      const width = right - left;
+      const height = bottom - top;
+
+      if (width > 3 || height > 3) {
+        selectionBoxEl.style.display = "block";
+        selectionBoxEl.style.left = `${left - desktopRect.left}px`;
+        selectionBoxEl.style.top = `${top - desktopRect.top}px`;
+        selectionBoxEl.style.width = `${width}px`;
+        selectionBoxEl.style.height = `${height}px`;
+
+        icons.forEach(ic => {
+          const r = ic.getBoundingClientRect();
+          const intersects = !(
+            r.right < left ||
+            r.left > right ||
+            r.bottom < top ||
+            r.top > bottom
+          );
+          const shouldSelect = intersects || marqueePreservedSelection.has(ic);
+          ic.classList.toggle("selected", shouldSelect);
+        });
+      }
+      return;
+    }
+
+    if (draggedIcons.length === 0 || !desktopArea) return;
+
+    const dx = e.clientX - iconDragStartX;
+    const dy = e.clientY - iconDragStartY;
+    if (!iconDidDrag && Math.hypot(dx, dy) < 3) return;
+    iconDidDrag = true;
 
     const desktopRect = desktopArea.getBoundingClientRect();
-    const iconRect = activeIcon.getBoundingClientRect();
-
-    let newLeft = e.clientX - desktopRect.left - iconOffsetX;
-    let newTop = e.clientY - desktopRect.top - iconOffsetY;
-
-    // clamp inside desktop bounds
-    newLeft = Math.max(0, Math.min(desktopRect.width - iconRect.width, newLeft));
-    newTop = Math.max(0, Math.min(desktopRect.height - iconRect.height, newTop));
-
-    activeIcon.style.left = `${newLeft}px`;
-    activeIcon.style.top = `${newTop}px`;
+    draggedIcons.forEach(item => {
+      const newLeft = Math.max(0, Math.min(desktopRect.width - item.width, item.startLeft + dx));
+      const newTop = Math.max(0, Math.min(desktopRect.height - item.height, item.startTop + dy));
+      item.icon.style.left = `${newLeft}px`;
+      item.icon.style.top = `${newTop}px`;
+    });
   });
 
   document.addEventListener("touchmove", (e) => {
@@ -657,8 +766,17 @@ document.addEventListener("DOMContentLoaded", () => {
   }, { passive: false });
 
   document.addEventListener("mouseup", () => {
-    if (activeIcon) {
+    if (isMarqueeSelecting) {
+      isMarqueeSelecting = false;
+      marqueePreservedSelection = new Set();
+      if (selectionBoxEl) {
+        selectionBoxEl.style.display = "none";
+      }
+      document.body.style.userSelect = "";
+    }
+    if (activeIcon || draggedIcons.length > 0) {
       activeIcon = null;
+      draggedIcons = [];
       document.body.style.userSelect = "";
     }
     // NEW: stop window resizing
@@ -1152,5 +1270,25 @@ document.addEventListener("DOMContentLoaded", () => {
   if (profileWindow) {
     // CHANGED: use helper for consistency
     openWindowById("profile-window");
+  }
+
+  // Subtle XP Welcome splash on initial page load
+  if (welcomeSplashEl) {
+    let splashDismissed = false;
+    const prefersReducedMotion =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function dismissWelcomeSplash() {
+      if (splashDismissed) return;
+      splashDismissed = true;
+      welcomeSplashEl.classList.add("fade-out");
+      setTimeout(() => {
+        welcomeSplashEl.classList.add("hidden");
+      }, prefersReducedMotion ? 0 : 360);
+    }
+
+    setTimeout(dismissWelcomeSplash, prefersReducedMotion ? 150 : 750);
+    welcomeSplashEl.addEventListener("click", dismissWelcomeSplash);
+    document.addEventListener("keydown", dismissWelcomeSplash, { once: true });
   }
 });
