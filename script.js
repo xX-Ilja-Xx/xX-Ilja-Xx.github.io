@@ -142,8 +142,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Camera app refs
   const cameraVideoEl = document.getElementById("camera-video");
+  const cameraFlashEl = document.getElementById("camera-flash");
   const cameraStatusEl = document.getElementById("camera-status");
+  const cameraCaptureBtn = document.getElementById("camera-capture-btn");
   const cameraFlipBtn = document.getElementById("camera-flip-btn");
+  const cameraPreviewBarEl = document.getElementById("camera-preview-bar");
+  const cameraPreviewImgEl = document.getElementById("camera-preview-img");
+  const cameraDownloadLinkEl = document.getElementById("camera-download-link");
+  const cameraClearBtn = document.getElementById("camera-clear-btn");
 
   // Weather Search sub-window refs
   const weatherSearchForm = document.getElementById("weather-search-form");
@@ -547,6 +553,41 @@ document.addEventListener("DOMContentLoaded", () => {
     cameraFlipBtn.addEventListener("click", () => {
       cameraFacingMode = cameraFacingMode === "environment" ? "user" : "environment";
       startCamera();
+    });
+  }
+
+  if (cameraCaptureBtn && cameraVideoEl) {
+    cameraCaptureBtn.addEventListener("click", () => {
+      if (!cameraStream || cameraVideoEl.videoWidth === 0 || cameraVideoEl.videoHeight === 0) {
+        return;
+      }
+
+      if (cameraFlashEl) {
+        cameraFlashEl.classList.add("active");
+        requestAnimationFrame(() => {
+          setTimeout(() => cameraFlashEl.classList.remove("active"), 40);
+        });
+      }
+
+      const canvas = document.createElement("canvas");
+      canvas.width = cameraVideoEl.videoWidth;
+      canvas.height = cameraVideoEl.videoHeight;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.drawImage(cameraVideoEl, 0, 0, canvas.width, canvas.height);
+
+      const dataUrl = canvas.toDataURL("image/png");
+      if (cameraPreviewImgEl) cameraPreviewImgEl.src = dataUrl;
+      if (cameraDownloadLinkEl) cameraDownloadLinkEl.href = dataUrl;
+      if (cameraPreviewBarEl) cameraPreviewBarEl.classList.add("visible");
+    });
+  }
+
+  if (cameraClearBtn && cameraPreviewBarEl) {
+    cameraClearBtn.addEventListener("click", () => {
+      cameraPreviewBarEl.classList.remove("visible");
+      if (cameraPreviewImgEl) cameraPreviewImgEl.removeAttribute("src");
+      if (cameraDownloadLinkEl) cameraDownloadLinkEl.removeAttribute("href");
     });
   }
 

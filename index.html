@@ -5,7 +5,7 @@
   <meta name="description" content="Windows XP-style portfolio desktop for Ilja Malinin featuring projects, contact details, live weather, and a cat site preview." />
   <title>Ilja | Portfolio</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <link rel="stylesheet" href="styles.css?v=17" />
+  <link rel="stylesheet" href="styles.css?v=18" />
 </head>
 <body class="xp-body">
   <!-- Old iOS Status Bar (shown on mobile <= 600px) -->
@@ -404,12 +404,19 @@
         </div>
       </div>
       <div class="window-content camera-content">
-        <div class="camera-viewfinder">
+        <div class="camera-viewfinder" id="camera-viewfinder">
           <video id="camera-video" autoplay playsinline muted></video>
+          <div class="camera-flash" id="camera-flash" aria-hidden="true"></div>
           <div class="camera-status" id="camera-status">Starting camera...</div>
         </div>
         <div class="camera-controls">
+          <button type="button" class="xp-button camera-capture-btn" id="camera-capture-btn">Capture</button>
           <button type="button" class="xp-button" id="camera-flip-btn">Flip Camera</button>
+        </div>
+        <div class="camera-preview-bar" id="camera-preview-bar">
+          <img class="camera-preview-img" id="camera-preview-img" alt="Captured photo" />
+          <a class="xp-button camera-download-link" id="camera-download-link" download="ilja-os-photo.png">Save Photo</a>
+          <button type="button" class="xp-button" id="camera-clear-btn">Clear</button>
         </div>
       </div>
     </div>
@@ -530,6 +537,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=16"></script>
+  <script src="script.js?v=18"></script>
 </body>
 </html>
