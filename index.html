@@ -5,7 +5,7 @@
   <meta name="description" content="Windows XP-style portfolio desktop for Ilja Malinin featuring projects, contact details, live weather, and a cat site preview." />
   <title>Ilja | Portfolio</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <link rel="stylesheet" href="styles.css?v=21" />
+  <link rel="stylesheet" href="styles.css?v=22" />
 </head>
 <body class="xp-body">
   <!-- Old iOS Status Bar (shown on mobile <= 600px) -->
@@ -13,11 +13,17 @@
     <div class="ios-status-left">
       <span class="ios-signal" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
       <span class="ios-carrier">IljaOS</span>
+    </div>
+    <div class="ios-status-center">
+      <div class="ios-status-time" id="ios-status-time" role="button" tabindex="0" title="Tap to open Calendar">--:--</div>
       <button type="button" class="ios-status-wifi" id="ios-status-wifi" aria-expanded="false" aria-controls="wifi-menu" aria-label="Wi-Fi networks" title="Tap for Wi-Fi">
-        <span class="wifi-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+        <svg class="ios-wifi-arc-icon" viewBox="0 0 16 12" width="14" height="11" aria-hidden="true">
+          <path d="M1.5 4.2a9.5 9.5 0 0 1 13 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          <path d="M4.1 6.9a5.8 5.8 0 0 1 7.8 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          <circle cx="8" cy="10" r="1.3" fill="currentColor" />
+        </svg>
       </button>
     </div>
-    <div class="ios-status-time" id="ios-status-time" role="button" tabindex="0" title="Tap to open Calendar">--:--</div>
     <div class="ios-status-right">
       <span class="ios-battery-pct">100%</span>
       <span class="ios-battery" aria-hidden="true"></span>

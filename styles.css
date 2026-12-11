@@ -1822,14 +1822,24 @@ body {
   .ios-signal span:nth-child(4) { height: 9px; }
   .ios-signal span:nth-child(5) { height: 10px; opacity: 0.4; }
 
+  .ios-status-center {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
   .ios-status-wifi {
     background: transparent;
     border: none;
-    padding: 2px 4px;
-    margin-left: 2px;
+    padding: 1px 4px;
     border-radius: 3px;
+    color: #ffffff;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     cursor: pointer;
   }
 
@@ -1838,23 +1848,11 @@ body {
     background: rgba(255, 255, 255, 0.22);
   }
 
-  .ios-status-wifi .wifi-bars {
-    height: 10px;
+  .ios-wifi-arc-icon {
+    display: block;
   }
-
-  .ios-status-wifi .wifi-bars span {
-    width: 2.5px;
-    background: #ffffff;
-  }
-
-  .ios-status-wifi .wifi-bars span:nth-child(1) { height: 3px; }
-  .ios-status-wifi .wifi-bars span:nth-child(2) { height: 6px; }
-  .ios-status-wifi .wifi-bars span:nth-child(3) { height: 10px; }
 
   .ios-status-time {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
     cursor: pointer;
     padding: 1px 6px;
     border-radius: 3px;
