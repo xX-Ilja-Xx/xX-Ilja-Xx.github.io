@@ -88,11 +88,16 @@ document.addEventListener("DOMContentLoaded", () => {
   const windows = document.querySelectorAll(".window");
   const taskbarWindows = document.getElementById("taskbar-windows");
   const clockEl = document.getElementById("taskbar-clock");
+  const iosStatusTimeEl = document.getElementById("ios-status-time");
   const desktopEl = document.querySelector(".desktop");
   const desktopArea =
     document.querySelector(".desktop-icons") || desktopEl;
   const selectionBoxEl = document.getElementById("selection-box");
   const welcomeSplashEl = document.getElementById("welcome-splash");
+
+  function isMobileView() {
+    return window.innerWidth <= 600;
+  }
 
   function getPoint(evt) {
     if (evt.touches && evt.touches[0]) {
@@ -535,6 +540,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let offsetY = 0;
 
     titlebar.addEventListener("mousedown", (e) => {
+      if (isMobileView()) return;
       if (e.target.closest(".window-controls")) return;
       isDragging = true;
       win.dataset.positioned = "true";
@@ -546,6 +552,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     titlebar.addEventListener("touchstart", (e) => {
+      if (isMobileView()) return;
       if (e.target.closest(".window-controls")) return;
       const point = getPoint(e);
       isDragging = true;
@@ -661,6 +668,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     icon.addEventListener("mousedown", (e) => {
+      if (isMobileView()) return;
       if (e.button !== 0) return; // left button only
       e.stopPropagation();
       e.preventDefault();
@@ -694,12 +702,21 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     icon.addEventListener("click", (e) => {
+      if (isMobileView()) {
+        const targetId = icon.dataset.window;
+        openWindowById(targetId);
+        if (targetId === "weather-window") {
+          loadWeather();
+        }
+        return;
+      }
       if (!iconDidDrag && !e.ctrlKey && !e.metaKey) {
         selectSingleIcon(icon);
       }
     });
 
     icon.addEventListener("touchstart", (e) => {
+      if (isMobileView()) return;
       const point = getPoint(e);
       selectSingleIcon(icon);
       iconTouchStart = point;
@@ -713,8 +730,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }, { passive: false });
   });
 
-  if (desktopEl && desktopArea) {
+    if (desktopEl && desktopArea) {
     desktopEl.addEventListener("mousedown", (e) => {
+      if (isMobileView()) return;
       if (e.button !== 0) return;
       if (e.target.closest(".icon, .window, .taskbar, .start-menu, .calendar-menu")) {
         return;
@@ -1033,7 +1051,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (calendarMenu && clockEl) {
       if (
         !calendarMenu.contains(e.target) &&
-        !clockEl.contains(e.target)
+        !clockEl.contains(e.target) &&
+        (!iosStatusTimeEl || !iosStatusTimeEl.contains(e.target))
       ) {
         closeCalendarMenu();
       }
@@ -1188,6 +1207,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // time + date, e.g. "14:37  20.01.2026"
     clockEl.textContent = `${h}:${m}  ${d}.${mo}.${y}`;
+    if (iosStatusTimeEl) {
+      iosStatusTimeEl.textContent = `${h}:${m}`;
+    }
   }
   updateClock();
   setInterval(updateClock, 30000);
@@ -1435,14 +1457,24 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  if (iosStatusTimeEl) {
+    iosStatusTimeEl.addEventListener("click", toggleCalendarFromTaskbar);
+    iosStatusTimeEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggleCalendarFromTaskbar(e);
+      }
+    });
+  }
+
   updateCalendarLiveClock();
   setInterval(updateCalendarLiveClock, 1000);
   renderCalendarGrid();
   renderCalendarSelectedInfo();
 
   const profileWindow = document.getElementById("profile-window");
-  if (profileWindow) {
-    // CHANGED: use helper for consistency
+  if (profileWindow && !isMobileView()) {
+    // CHANGED: use helper for consistency (on mobile, start on iOS Home Screen)
     openWindowById("profile-window");
   }
 

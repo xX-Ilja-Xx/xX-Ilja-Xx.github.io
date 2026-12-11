@@ -5,9 +5,23 @@
   <meta name="description" content="Windows XP-style portfolio desktop for Ilja Malinin featuring projects, contact details, live weather, and a cat site preview." />
   <title>Ilja | Portfolio</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <link rel="stylesheet" href="styles.css?v=13" />
+  <link rel="stylesheet" href="styles.css?v=14" />
 </head>
 <body class="xp-body">
+  <!-- Old iOS Status Bar (shown on mobile <= 600px) -->
+  <div class="ios-statusbar" id="ios-statusbar">
+    <div class="ios-status-left">
+      <span class="ios-signal" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
+      <span class="ios-carrier">IljaOS</span>
+      <span class="ios-network">3G</span>
+    </div>
+    <div class="ios-status-time" id="ios-status-time" role="button" tabindex="0" title="Tap to open Calendar">--:--</div>
+    <div class="ios-status-right">
+      <span class="ios-battery-pct">100%</span>
+      <span class="ios-battery" aria-hidden="true"></span>
+    </div>
+  </div>
+
   <!-- Desktop -->
   <div class="desktop">
     <div class="season-ambient" id="season-ambient" aria-hidden="true"></div>
@@ -34,7 +48,20 @@
         <div class="icon-image cat-icon"></div>
         <span>KissaSivust0</span>
       </div>
+      <div class="icon icon-ios-only" data-window="season-window">
+        <div class="icon-image season-icon"></div>
+        <span>Seasons</span>
+      </div>
       <div class="selection-box" id="selection-box" aria-hidden="true"></div>
+    </div>
+
+    <!-- Old iOS Dock (shown on mobile <= 600px) -->
+    <div class="ios-dock" aria-hidden="true">
+      <div class="ios-dock-dots">
+        <span class="ios-dot active"></span>
+        <span class="ios-dot"></span>
+      </div>
+      <div class="ios-dock-shelf"></div>
     </div>
 
     <!-- Profile window -->
@@ -459,6 +486,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=13"></script>
+  <script src="script.js?v=14"></script>
 </body>
 </html>

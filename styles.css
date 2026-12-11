@@ -1407,11 +1407,366 @@ body {
   100% { transform: translateX(210px); }
 }
 
-/* Responsive: windows on small screens */
+/* Old iOS mobile-only elements (hidden on desktop) */
+.ios-statusbar,
+.ios-dock,
+.icon-ios-only {
+  display: none;
+}
+
+/* Seasons icon (for mobile iOS SpringBoard) */
+.season-icon {
+  position: relative;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #6ec3ff 0%, #2f7ae5 52%, #3ca646 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.season-icon::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff9c4 0%, #ffd54f 75%);
+  box-shadow: 0 0 6px rgba(255, 235, 130, 0.85);
+}
+.season-icon::after {
+  content: "";
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50% 0 50% 50%;
+  background: linear-gradient(135deg, #ffb7c5, #ff7eb3);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+/* Mobile View: Classic Old iOS (iOS 4-6 Skeuomorphic) */
 @media (max-width: 600px) {
+  html,
+  body {
+    font-family: "Helvetica Neue", Helvetica, Arial, system-ui, -apple-system, sans-serif;
+  }
+
+  .ios-statusbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 22px;
+    padding: 0 8px;
+    background: linear-gradient(180deg, #3a3a3a 0%, #1c1c1c 50%, #0d0d0d 100%);
+    border-bottom: 1px solid #000000;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 15000;
+    user-select: none;
+  }
+
+  .ios-status-left,
+  .ios-status-right {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .ios-signal {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 1.5px;
+    height: 10px;
+  }
+
+  .ios-signal span {
+    width: 2.5px;
+    background: #ffffff;
+    border-radius: 1px;
+  }
+
+  .ios-signal span:nth-child(1) { height: 3px; }
+  .ios-signal span:nth-child(2) { height: 5px; }
+  .ios-signal span:nth-child(3) { height: 7px; }
+  .ios-signal span:nth-child(4) { height: 9px; }
+  .ios-signal span:nth-child(5) { height: 10px; opacity: 0.4; }
+
+  .ios-network {
+    font-weight: normal;
+    opacity: 0.9;
+  }
+
+  .ios-status-time {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    cursor: pointer;
+    padding: 1px 6px;
+    border-radius: 3px;
+  }
+
+  .ios-status-time:active {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .ios-battery {
+    position: relative;
+    width: 18px;
+    height: 9px;
+    border: 1px solid #ffffff;
+    border-radius: 2px;
+    padding: 1px;
+  }
+
+  .ios-battery::before {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(180deg, #9be66a, #42b82a);
+  }
+
+  .ios-battery::after {
+    content: "";
+    position: absolute;
+    right: -3px;
+    top: 2px;
+    width: 2px;
+    height: 3px;
+    background: #ffffff;
+    border-radius: 0 1px 1px 0;
+  }
+
+  .desktop {
+    margin-top: 22px;
+    height: calc(100vh - 22px);
+    padding: 20px 14px 86px;
+  }
+
+  .desktop-icons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px 10px;
+    align-content: start;
+    justify-items: center;
+    z-index: 2;
+  }
+
+  .icon {
+    position: static !important;
+    width: 74px;
+    cursor: pointer;
+  }
+
+  .icon-ios-only {
+    display: block;
+  }
+
+  .icon-image {
+    width: 58px;
+    height: 58px;
+    border-radius: 13px !important;
+    margin-bottom: 5px;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.7),
+      inset 0 26px 0 -10px rgba(255, 255, 255, 0.22),
+      0 4px 8px rgba(0, 0, 0, 0.48);
+  }
+
+  .icon span {
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.2;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+  }
+
+  .icon:hover span {
+    background: transparent;
+  }
+
+  .icon.selected .icon-image {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.7),
+      0 4px 8px rgba(0, 0, 0, 0.55);
+  }
+
+  .icon.selected span,
+  .icon.selected:hover span {
+    background: rgba(0, 0, 0, 0.45);
+    border-color: transparent;
+    border-radius: 8px;
+  }
+
+  /* Classic iOS 3D dock shelf */
+  .ios-dock {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 70px;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .ios-dock-dots {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .ios-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.35);
+  }
+
+  .ios-dot.active {
+    background: #ffffff;
+  }
+
+  .ios-dock-shelf {
+    width: 100%;
+    height: 44px;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.42) 0%,
+      rgba(210, 220, 235, 0.28) 25%,
+      rgba(120, 135, 160, 0.55) 100%
+    );
+    border-top: 1px solid rgba(255, 255, 255, 0.65);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  }
+
+  /* Hide Windows XP taskbar & Start menu on mobile */
+  .taskbar,
+  .start-menu,
+  .window-resizer,
+  .selection-box {
+    display: none !important;
+  }
+
+  /* Full-screen classic iOS app view */
   .window {
-    width: 90%;
-    left: 5%;
-    top: 60px;
+    position: fixed;
+    top: 22px !important;
+    left: 0 !important;
+    right: 0;
+    bottom: 0;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: calc(100vh - 22px) !important;
+    max-height: none !important;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    background: #c5ccd4;
+  }
+
+  #projects-window,
+  #cat-window,
+  #weather-search-window,
+  #season-window {
+    width: 100% !important;
+    height: calc(100vh - 22px) !important;
+  }
+
+  .window-titlebar,
+  .window.active .window-titlebar {
+    height: 44px;
+    background: linear-gradient(180deg, #b0bccd 0%, #889bb3 50%, #6d84a2 51%, #566e8e 100%);
+    border-top: 1px solid #cdd5df;
+    border-bottom: 1px solid #2d3642;
+    padding: 0 10px;
+    cursor: default;
+  }
+
+  .window-title {
+    flex: 1;
+    text-align: center;
+    font-size: 17px;
+    color: #ffffff;
+    text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.45);
+    padding-left: 52px;
+  }
+
+  .window-controls .btn-minimize {
+    display: none;
+  }
+
+  .window-controls .btn-close {
+    width: auto;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 5px;
+    border: 1px solid #243854;
+    background: linear-gradient(180deg, #7a92b0 0%, #4a688d 50%, #37557a 51%, #2f4b6e 100%);
+    color: #ffffff;
+    font-size: 0;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+
+  .window-controls .btn-close::after {
+    content: "Home";
+    font-size: 12px;
+    font-weight: bold;
+    text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.45);
+  }
+
+  .window-content,
+  .projects-content {
+    height: calc(100% - 44px);
+    max-height: none;
+    padding: 14px;
+    background: repeating-linear-gradient(
+      90deg,
+      #c5ccd4 0px,
+      #c5ccd4 6px,
+      #cbd2d9 6px,
+      #cbd2d9 7px
+    );
+  }
+
+  .project-item,
+  .xp-list,
+  .season-list {
+    background: #ffffff;
+    border: 1px solid #9aa4b0;
+    border-radius: 10px;
+    padding: 12px;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+  }
+
+  .xp-list {
+    margin: 8px 0 0;
+    padding-left: 26px;
+  }
+
+  .project-item {
+    border-bottom: 1px solid #9aa4b0;
+  }
+
+  /* Calendar flyout drops down from top iOS status bar on mobile */
+  .calendar-menu {
+    top: 24px;
+    bottom: auto;
+    right: 6px;
+    left: 6px;
+    width: auto;
+    max-width: none;
+    border-radius: 10px;
+    border: 2px solid #2d3642;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
   }
 }
