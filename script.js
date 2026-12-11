@@ -1628,7 +1628,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Wireless Network Connection popup (desktop tray + mobile status bar)
   const WIFI_NETWORKS = [
     { ssid: "Ilja_5G_Home", strength: 3, secured: true },
-    { ssid: "Haaga-Helia_Guest", strength: 3, secured: false },
+    { ssid: "eduroam", label: "eduroam 🥔", strength: 1, secured: true },
     { ssid: "SpearID_FIDO2_Lab", strength: 2, secured: true },
     { ssid: "xX-Ilja-Xx_Hotspot", strength: 2, secured: true },
     { ssid: "FBI_Surveillance_Van_42", strength: 1, secured: true },
@@ -1650,7 +1650,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       const nameSpan = document.createElement("span");
-      nameSpan.textContent = net.ssid;
+      nameSpan.textContent = net.label || net.ssid;
 
       const metaSpan = document.createElement("span");
       metaSpan.className = "wifi-item-meta";
@@ -1680,44 +1680,33 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         if (net.ssid === connectedWifiSsid) return;
         if (wifiConnectTimer) clearTimeout(wifiConnectTimer);
+
+        const isEduroam = net.ssid === "eduroam";
         if (wifiMenuStatusEl) {
-          wifiMenuStatusEl.textContent = `Connecting to ${net.ssid}...`;
+          wifiMenuStatusEl.textContent = isEduroam
+            ? "Connecting to eduroam... 🥔 (checking cert...)"
+            : `Connecting to ${net.ssid}...`;
         }
+
         wifiConnectTimer = setTimeout(() => {
+          if (isEduroam && Math.random() < 0.5) {
+            if (wifiMenuStatusEl) {
+              wifiMenuStatusEl.textContent = "eduroam dropped the connection 🥔 (classic). Try again!";
+            }
+            return;
+          }
+
           connectedWifiSsid = net.ssid;
           if (wifiMenuStatusEl) {
-            wifiMenuStatusEl.textContent = `Connected to ${connectedWifiSsid}`;
+            wifiMenuStatusEl.textContent = isEduroam
+              ? "Connected to eduroam 🥔 (barely)"
+              : `Connected to ${connectedWifiSsid}`;
           }
           if (taskbarWifiBtn) {
             taskbarWifiBtn.title = `Wireless Network Connection: ${connectedWifiSsid}`;
           }
-          function openWifiWarningModal() {
-    if (!wifiWarningModalEl) return;
-    wifiWarningModalEl.classList.add("visible");
-    wifiWarningModalEl.setAttribute("aria-hidden", "false");
-    if (wifiWarningOkBtn) wifiWarningOkBtn.focus();
-  }
-
-  function closeWifiWarningModal() {
-    if (!wifiWarningModalEl) return;
-    wifiWarningModalEl.classList.remove("visible");
-    wifiWarningModalEl.setAttribute("aria-hidden", "true");
-  }
-
-  if (wifiWarningOkBtn) {
-    wifiWarningOkBtn.addEventListener("click", closeWifiWarningModal);
-  }
-  if (wifiWarningCloseXBtn) {
-    wifiWarningCloseXBtn.addEventListener("click", closeWifiWarningModal);
-  }
-  if (wifiWarningModalEl) {
-    wifiWarningModalEl.addEventListener("click", (e) => {
-      if (e.target === wifiWarningModalEl) closeWifiWarningModal();
-    });
-  }
-
-  renderWifiList();
-        }, 450);
+          renderWifiList();
+        }, isEduroam ? 950 : 450);
       });
 
       wifiListEl.appendChild(btn);
@@ -1728,32 +1717,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!wifiMenuEl) return;
     closeStartMenu();
     closeCalendarMenu();
-    function openWifiWarningModal() {
-    if (!wifiWarningModalEl) return;
-    wifiWarningModalEl.classList.add("visible");
-    wifiWarningModalEl.setAttribute("aria-hidden", "false");
-    if (wifiWarningOkBtn) wifiWarningOkBtn.focus();
-  }
-
-  function closeWifiWarningModal() {
-    if (!wifiWarningModalEl) return;
-    wifiWarningModalEl.classList.remove("visible");
-    wifiWarningModalEl.setAttribute("aria-hidden", "true");
-  }
-
-  if (wifiWarningOkBtn) {
-    wifiWarningOkBtn.addEventListener("click", closeWifiWarningModal);
-  }
-  if (wifiWarningCloseXBtn) {
-    wifiWarningCloseXBtn.addEventListener("click", closeWifiWarningModal);
-  }
-  if (wifiWarningModalEl) {
-    wifiWarningModalEl.addEventListener("click", (e) => {
-      if (e.target === wifiWarningModalEl) closeWifiWarningModal();
-    });
-  }
-
-  renderWifiList();
+    renderWifiList();
     wifiMenuEl.classList.add("visible");
     if (taskbarWifiBtn) {
       taskbarWifiBtn.classList.add("active");
@@ -1807,34 +1771,12 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       setTimeout(() => {
         if (wifiMenuStatusEl) {
-          wifiMenuStatusEl.textContent = `Connected to ${connectedWifiSsid}`;
+          wifiMenuStatusEl.textContent =
+            connectedWifiSsid === "eduroam"
+              ? "Connected to eduroam 🥔 (barely)"
+              : `Connected to ${connectedWifiSsid}`;
         }
-        function openWifiWarningModal() {
-    if (!wifiWarningModalEl) return;
-    wifiWarningModalEl.classList.add("visible");
-    wifiWarningModalEl.setAttribute("aria-hidden", "false");
-    if (wifiWarningOkBtn) wifiWarningOkBtn.focus();
-  }
-
-  function closeWifiWarningModal() {
-    if (!wifiWarningModalEl) return;
-    wifiWarningModalEl.classList.remove("visible");
-    wifiWarningModalEl.setAttribute("aria-hidden", "true");
-  }
-
-  if (wifiWarningOkBtn) {
-    wifiWarningOkBtn.addEventListener("click", closeWifiWarningModal);
-  }
-  if (wifiWarningCloseXBtn) {
-    wifiWarningCloseXBtn.addEventListener("click", closeWifiWarningModal);
-  }
-  if (wifiWarningModalEl) {
-    wifiWarningModalEl.addEventListener("click", (e) => {
-      if (e.target === wifiWarningModalEl) closeWifiWarningModal();
-    });
-  }
-
-  renderWifiList();
+        renderWifiList();
       }, 450);
     });
   }
