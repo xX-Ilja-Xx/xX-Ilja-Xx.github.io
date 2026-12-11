@@ -108,9 +108,47 @@ body {
   }
 }
 
+.spring-flower {
+  display: none;
+  position: absolute;
+  top: -36px;
+  font-size: 16px;
+  opacity: 0.72;
+  user-select: none;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2));
+}
+
+.xp-body[data-season="spring"] .spring-flower {
+  display: block;
+  animation: xp-flower-drift 15s linear infinite;
+}
+
+.spring-flower:nth-child(1) { left: 10%; font-size: 14px; animation-duration: 14s; animation-delay: -2s; }
+.spring-flower:nth-child(2) { left: 24%; font-size: 18px; animation-duration: 18s; animation-delay: -9s; opacity: 0.65; }
+.spring-flower:nth-child(3) { left: 38%; font-size: 15px; animation-duration: 16s; animation-delay: -5s; }
+.spring-flower:nth-child(4) { left: 52%; font-size: 17px; animation-duration: 20s; animation-delay: -13s; opacity: 0.6; }
+.spring-flower:nth-child(5) { left: 66%; font-size: 14px; animation-duration: 15s; animation-delay: -7s; }
+.spring-flower:nth-child(6) { left: 78%; font-size: 19px; animation-duration: 19s; animation-delay: -11s; opacity: 0.65; }
+.spring-flower:nth-child(7) { left: 88%; font-size: 15px; animation-duration: 17s; animation-delay: -3s; }
+.spring-flower:nth-child(8) { left: 94%; font-size: 13px; animation-duration: 16s; animation-delay: -14s; opacity: 0.55; }
+
+@keyframes xp-flower-drift {
+  0% {
+    transform: translate3d(0, -40px, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(24px, 48vh, 0) rotate(140deg);
+  }
+  100% {
+    transform: translate3d(-16px, 105vh, 0) rotate(280deg);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .season-ambient::before,
-  .season-ambient::after {
+  .season-ambient::after,
+  .spring-flower {
     animation: none;
   }
 }
