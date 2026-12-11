@@ -90,6 +90,15 @@ body {
   display: none;
 }
 
+@keyframes xp-snow-fall {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(260px);
+  }
+}
+
 .season-particle {
   position: absolute;
   top: -12vh;
