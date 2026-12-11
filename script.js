@@ -1684,14 +1684,14 @@ document.addEventListener("DOMContentLoaded", () => {
         const isEduroam = net.ssid === "eduroam";
         if (wifiMenuStatusEl) {
           wifiMenuStatusEl.textContent = isEduroam
-            ? "Connecting to eduroam... 🥔 (checking cert...)"
+            ? "Connecting to eduroam... 🥔"
             : `Connecting to ${net.ssid}...`;
         }
 
         wifiConnectTimer = setTimeout(() => {
           if (isEduroam && Math.random() < 0.5) {
             if (wifiMenuStatusEl) {
-              wifiMenuStatusEl.textContent = "eduroam dropped the connection 🥔 (classic). Try again!";
+              wifiMenuStatusEl.textContent = "Unable to connect to eduroam 🥔";
             }
             return;
           }
@@ -1699,7 +1699,7 @@ document.addEventListener("DOMContentLoaded", () => {
           connectedWifiSsid = net.ssid;
           if (wifiMenuStatusEl) {
             wifiMenuStatusEl.textContent = isEduroam
-              ? "Connected to eduroam 🥔 (barely)"
+              ? "Connected to eduroam 🥔"
               : `Connected to ${connectedWifiSsid}`;
           }
           if (taskbarWifiBtn) {
@@ -1773,7 +1773,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (wifiMenuStatusEl) {
           wifiMenuStatusEl.textContent =
             connectedWifiSsid === "eduroam"
-              ? "Connected to eduroam 🥔 (barely)"
+              ? "Connected to eduroam 🥔"
               : `Connected to ${connectedWifiSsid}`;
         }
         renderWifiList();
