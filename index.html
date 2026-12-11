@@ -5,7 +5,7 @@
   <meta name="description" content="Windows XP-style portfolio desktop for Ilja Malinin featuring projects, contact details, live weather, and a cat site preview." />
   <title>Ilja | Portfolio</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <link rel="stylesheet" href="styles.css?v=20" />
+  <link rel="stylesheet" href="styles.css?v=21" />
 </head>
 <body class="xp-body">
   <!-- Old iOS Status Bar (shown on mobile <= 600px) -->
@@ -13,7 +13,9 @@
     <div class="ios-status-left">
       <span class="ios-signal" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
       <span class="ios-carrier">IljaOS</span>
-      <span class="ios-network">3G</span>
+      <button type="button" class="ios-status-wifi" id="ios-status-wifi" aria-expanded="false" aria-controls="wifi-menu" aria-label="Wi-Fi networks" title="Tap for Wi-Fi">
+        <span class="wifi-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+      </button>
     </div>
     <div class="ios-status-time" id="ios-status-time" role="button" tabindex="0" title="Tap to open Calendar">--:--</div>
     <div class="ios-status-right">
@@ -443,10 +445,14 @@
     </div>
 
     <div class="taskbar-windows" id="taskbar-windows"></div>
+    <button type="button" class="taskbar-wifi" id="taskbar-wifi" aria-expanded="false" aria-controls="wifi-menu" aria-label="Wi-Fi networks" title="Wireless Network Connection">
+      <span class="wifi-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+    </button>
     <div class="taskbar-clock" id="taskbar-clock" role="button" tabindex="0" aria-expanded="false" aria-controls="calendar-menu" title="Click to open Calendar">--</div>
+  </div>
 
-    <!-- Classic OS Calendar popup (anchored above taskbar clock) -->
-    <div class="calendar-menu" id="calendar-menu" role="dialog" aria-label="Calendar">
+  <!-- Classic OS Calendar popup (anchored above taskbar clock on desktop, below status bar on mobile) -->
+  <div class="calendar-menu" id="calendar-menu" role="dialog" aria-label="Calendar">
       <div class="calendar-clock-banner">
         <div class="calendar-live-time" id="calendar-live-time">--:--:--</div>
         <div class="calendar-live-date" id="calendar-live-date">Loading date...</div>
@@ -496,6 +502,15 @@
         <button type="button" class="xp-button calendar-today-btn" id="calendar-today-btn">Today</button>
       </div>
     </div>
+
+  <!-- Wireless Network Connection popup -->
+  <div class="wifi-menu" id="wifi-menu" role="dialog" aria-label="Available Wi-Fi Networks">
+    <div class="wifi-menu-header">
+      <span>Wireless Networks</span>
+      <button type="button" class="xp-button wifi-refresh-btn" id="wifi-refresh-btn">Scan</button>
+    </div>
+    <div class="wifi-menu-status" id="wifi-menu-status">Connected to Ilja_5G_Home</div>
+    <div class="wifi-list" id="wifi-list"></div>
   </div>
 
   <!-- Subtle XP Welcome Splash -->
@@ -537,6 +552,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=18"></script>
+  <script src="script.js?v=21"></script>
 </body>
 </html>

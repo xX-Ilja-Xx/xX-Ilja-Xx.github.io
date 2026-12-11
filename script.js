@@ -90,6 +90,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const taskbarWindows = document.getElementById("taskbar-windows");
   const clockEl = document.getElementById("taskbar-clock");
   const iosStatusTimeEl = document.getElementById("ios-status-time");
+  const taskbarWifiBtn = document.getElementById("taskbar-wifi");
+  const iosStatusWifiBtn = document.getElementById("ios-status-wifi");
+  const wifiMenuEl = document.getElementById("wifi-menu");
+  const wifiMenuStatusEl = document.getElementById("wifi-menu-status");
+  const wifiListEl = document.getElementById("wifi-list");
+  const wifiRefreshBtn = document.getElementById("wifi-refresh-btn");
   const desktopEl = document.querySelector(".desktop");
   const desktopArea =
     document.querySelector(".desktop-icons") || desktopEl;
@@ -1190,12 +1196,22 @@ document.addEventListener("DOMContentLoaded", () => {
         closeCalendarMenu();
       }
     }
+    if (wifiMenuEl) {
+      if (
+        !wifiMenuEl.contains(e.target) &&
+        (!taskbarWifiBtn || !taskbarWifiBtn.contains(e.target)) &&
+        (!iosStatusWifiBtn || !iosStatusWifiBtn.contains(e.target))
+      ) {
+        closeWifiMenu();
+      }
+    }
   });
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       closeStartMenu();
       closeCalendarMenu();
+      closeWifiMenu();
     }
   });
 
@@ -1549,6 +1565,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function openCalendarMenu() {
     if (!calendarMenu || !clockEl) return;
     closeStartMenu();
+    closeWifiMenu();
     updateCalendarLiveClock();
     renderCalendarGrid();
     renderCalendarSelectedInfo();
@@ -1604,6 +1621,142 @@ document.addEventListener("DOMContentLoaded", () => {
   setInterval(updateCalendarLiveClock, 1000);
   renderCalendarGrid();
   renderCalendarSelectedInfo();
+
+  // Wireless Network Connection popup (desktop tray + mobile status bar)
+  const WIFI_NETWORKS = [
+    { ssid: "Ilja_5G_Home", strength: 3, secured: true },
+    { ssid: "Haaga-Helia_Guest", strength: 3, secured: false },
+    { ssid: "SpearID_FIDO2_Lab", strength: 2, secured: true },
+    { ssid: "xX-Ilja-Xx_Hotspot", strength: 2, secured: true },
+    { ssid: "FBI_Surveillance_Van_42", strength: 1, secured: true },
+    { ssid: "CoffeeShop_Free_WiFi", strength: 1, secured: false }
+  ];
+  let connectedWifiSsid = "Ilja_5G_Home";
+  let wifiConnectTimer = null;
+
+  function renderWifiList() {
+    if (!wifiListEl) return;
+    wifiListEl.innerHTML = "";
+
+    WIFI_NETWORKS.forEach(net => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "wifi-item";
+      if (net.ssid === connectedWifiSsid) {
+        btn.classList.add("connected");
+      }
+
+      const nameSpan = document.createElement("span");
+      nameSpan.textContent = net.ssid;
+
+      const metaSpan = document.createElement("span");
+      metaSpan.className = "wifi-item-meta";
+
+      const statusText = document.createElement("span");
+      statusText.textContent = net.ssid === connectedWifiSsid ? "Connected" : (net.secured ? "🔒" : "Open");
+
+      const bars = document.createElement("span");
+      bars.className = "wifi-signal-bars";
+      bars.setAttribute("aria-hidden", "true");
+      for (let i = 1; i <= 3; i += 1) {
+        const bar = document.createElement("span");
+        if (i <= net.strength) bar.classList.add("on");
+        bars.appendChild(bar);
+      }
+
+      metaSpan.appendChild(statusText);
+      metaSpan.appendChild(bars);
+      btn.appendChild(nameSpan);
+      btn.appendChild(metaSpan);
+
+      btn.addEventListener("click", () => {
+        if (net.ssid === connectedWifiSsid) return;
+        if (wifiConnectTimer) clearTimeout(wifiConnectTimer);
+        if (wifiMenuStatusEl) {
+          wifiMenuStatusEl.textContent = `Connecting to ${net.ssid}...`;
+        }
+        wifiConnectTimer = setTimeout(() => {
+          connectedWifiSsid = net.ssid;
+          if (wifiMenuStatusEl) {
+            wifiMenuStatusEl.textContent = `Connected to ${connectedWifiSsid}`;
+          }
+          if (taskbarWifiBtn) {
+            taskbarWifiBtn.title = `Wireless Network Connection: ${connectedWifiSsid}`;
+          }
+          renderWifiList();
+        }, 450);
+      });
+
+      wifiListEl.appendChild(btn);
+    });
+  }
+
+  function openWifiMenu() {
+    if (!wifiMenuEl) return;
+    closeStartMenu();
+    closeCalendarMenu();
+    renderWifiList();
+    wifiMenuEl.classList.add("visible");
+    if (taskbarWifiBtn) {
+      taskbarWifiBtn.classList.add("active");
+      taskbarWifiBtn.setAttribute("aria-expanded", "true");
+    }
+    if (iosStatusWifiBtn) {
+      iosStatusWifiBtn.classList.add("active");
+      iosStatusWifiBtn.setAttribute("aria-expanded", "true");
+    }
+  }
+
+  function closeWifiMenu() {
+    if (!wifiMenuEl) return;
+    wifiMenuEl.classList.remove("visible");
+    if (taskbarWifiBtn) {
+      taskbarWifiBtn.classList.remove("active");
+      taskbarWifiBtn.setAttribute("aria-expanded", "false");
+    }
+    if (iosStatusWifiBtn) {
+      iosStatusWifiBtn.classList.remove("active");
+      iosStatusWifiBtn.setAttribute("aria-expanded", "false");
+    }
+  }
+
+  function toggleWifiMenu(e) {
+    if (e) e.stopPropagation();
+    if (!wifiMenuEl) return;
+    if (wifiMenuEl.classList.contains("visible")) {
+      closeWifiMenu();
+    } else {
+      openWifiMenu();
+    }
+  }
+
+  if (wifiMenuEl) {
+    wifiMenuEl.addEventListener("click", (e) => e.stopPropagation());
+  }
+
+  if (taskbarWifiBtn) {
+    taskbarWifiBtn.addEventListener("click", toggleWifiMenu);
+  }
+
+  if (iosStatusWifiBtn) {
+    iosStatusWifiBtn.addEventListener("click", toggleWifiMenu);
+  }
+
+  if (wifiRefreshBtn) {
+    wifiRefreshBtn.addEventListener("click", () => {
+      if (wifiMenuStatusEl) {
+        wifiMenuStatusEl.textContent = "Scanning for wireless networks...";
+      }
+      setTimeout(() => {
+        if (wifiMenuStatusEl) {
+          wifiMenuStatusEl.textContent = `Connected to ${connectedWifiSsid}`;
+        }
+        renderWifiList();
+      }, 450);
+    });
+  }
+
+  renderWifiList();
 
   const profileWindow = document.getElementById("profile-window");
   if (profileWindow && !isMobileView()) {
