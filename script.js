@@ -96,6 +96,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const wifiMenuStatusEl = document.getElementById("wifi-menu-status");
   const wifiListEl = document.getElementById("wifi-list");
   const wifiRefreshBtn = document.getElementById("wifi-refresh-btn");
+  const wifiWarningModalEl = document.getElementById("wifi-warning-modal");
+  const wifiWarningOkBtn = document.getElementById("wifi-warning-ok");
+  const wifiWarningCloseXBtn = document.getElementById("wifi-warning-close-x");
   const desktopEl = document.querySelector(".desktop");
   const desktopArea =
     document.querySelector(".desktop-icons") || desktopEl;
@@ -1670,6 +1673,11 @@ document.addEventListener("DOMContentLoaded", () => {
       btn.appendChild(metaSpan);
 
       btn.addEventListener("click", () => {
+        if (net.ssid === "CoffeeShop_Free_WiFi") {
+          closeWifiMenu();
+          openWifiWarningModal();
+          return;
+        }
         if (net.ssid === connectedWifiSsid) return;
         if (wifiConnectTimer) clearTimeout(wifiConnectTimer);
         if (wifiMenuStatusEl) {
@@ -1683,7 +1691,32 @@ document.addEventListener("DOMContentLoaded", () => {
           if (taskbarWifiBtn) {
             taskbarWifiBtn.title = `Wireless Network Connection: ${connectedWifiSsid}`;
           }
-          renderWifiList();
+          function openWifiWarningModal() {
+    if (!wifiWarningModalEl) return;
+    wifiWarningModalEl.classList.add("visible");
+    wifiWarningModalEl.setAttribute("aria-hidden", "false");
+    if (wifiWarningOkBtn) wifiWarningOkBtn.focus();
+  }
+
+  function closeWifiWarningModal() {
+    if (!wifiWarningModalEl) return;
+    wifiWarningModalEl.classList.remove("visible");
+    wifiWarningModalEl.setAttribute("aria-hidden", "true");
+  }
+
+  if (wifiWarningOkBtn) {
+    wifiWarningOkBtn.addEventListener("click", closeWifiWarningModal);
+  }
+  if (wifiWarningCloseXBtn) {
+    wifiWarningCloseXBtn.addEventListener("click", closeWifiWarningModal);
+  }
+  if (wifiWarningModalEl) {
+    wifiWarningModalEl.addEventListener("click", (e) => {
+      if (e.target === wifiWarningModalEl) closeWifiWarningModal();
+    });
+  }
+
+  renderWifiList();
         }, 450);
       });
 
@@ -1695,7 +1728,32 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!wifiMenuEl) return;
     closeStartMenu();
     closeCalendarMenu();
-    renderWifiList();
+    function openWifiWarningModal() {
+    if (!wifiWarningModalEl) return;
+    wifiWarningModalEl.classList.add("visible");
+    wifiWarningModalEl.setAttribute("aria-hidden", "false");
+    if (wifiWarningOkBtn) wifiWarningOkBtn.focus();
+  }
+
+  function closeWifiWarningModal() {
+    if (!wifiWarningModalEl) return;
+    wifiWarningModalEl.classList.remove("visible");
+    wifiWarningModalEl.setAttribute("aria-hidden", "true");
+  }
+
+  if (wifiWarningOkBtn) {
+    wifiWarningOkBtn.addEventListener("click", closeWifiWarningModal);
+  }
+  if (wifiWarningCloseXBtn) {
+    wifiWarningCloseXBtn.addEventListener("click", closeWifiWarningModal);
+  }
+  if (wifiWarningModalEl) {
+    wifiWarningModalEl.addEventListener("click", (e) => {
+      if (e.target === wifiWarningModalEl) closeWifiWarningModal();
+    });
+  }
+
+  renderWifiList();
     wifiMenuEl.classList.add("visible");
     if (taskbarWifiBtn) {
       taskbarWifiBtn.classList.add("active");
@@ -1751,8 +1809,58 @@ document.addEventListener("DOMContentLoaded", () => {
         if (wifiMenuStatusEl) {
           wifiMenuStatusEl.textContent = `Connected to ${connectedWifiSsid}`;
         }
-        renderWifiList();
+        function openWifiWarningModal() {
+    if (!wifiWarningModalEl) return;
+    wifiWarningModalEl.classList.add("visible");
+    wifiWarningModalEl.setAttribute("aria-hidden", "false");
+    if (wifiWarningOkBtn) wifiWarningOkBtn.focus();
+  }
+
+  function closeWifiWarningModal() {
+    if (!wifiWarningModalEl) return;
+    wifiWarningModalEl.classList.remove("visible");
+    wifiWarningModalEl.setAttribute("aria-hidden", "true");
+  }
+
+  if (wifiWarningOkBtn) {
+    wifiWarningOkBtn.addEventListener("click", closeWifiWarningModal);
+  }
+  if (wifiWarningCloseXBtn) {
+    wifiWarningCloseXBtn.addEventListener("click", closeWifiWarningModal);
+  }
+  if (wifiWarningModalEl) {
+    wifiWarningModalEl.addEventListener("click", (e) => {
+      if (e.target === wifiWarningModalEl) closeWifiWarningModal();
+    });
+  }
+
+  renderWifiList();
       }, 450);
+    });
+  }
+
+  function openWifiWarningModal() {
+    if (!wifiWarningModalEl) return;
+    wifiWarningModalEl.classList.add("visible");
+    wifiWarningModalEl.setAttribute("aria-hidden", "false");
+    if (wifiWarningOkBtn) wifiWarningOkBtn.focus();
+  }
+
+  function closeWifiWarningModal() {
+    if (!wifiWarningModalEl) return;
+    wifiWarningModalEl.classList.remove("visible");
+    wifiWarningModalEl.setAttribute("aria-hidden", "true");
+  }
+
+  if (wifiWarningOkBtn) {
+    wifiWarningOkBtn.addEventListener("click", closeWifiWarningModal);
+  }
+  if (wifiWarningCloseXBtn) {
+    wifiWarningCloseXBtn.addEventListener("click", closeWifiWarningModal);
+  }
+  if (wifiWarningModalEl) {
+    wifiWarningModalEl.addEventListener("click", (e) => {
+      if (e.target === wifiWarningModalEl) closeWifiWarningModal();
     });
   }
 

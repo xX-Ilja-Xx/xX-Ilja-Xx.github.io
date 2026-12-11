@@ -5,7 +5,7 @@
   <meta name="description" content="Windows XP-style portfolio desktop for Ilja Malinin featuring projects, contact details, live weather, and a cat site preview." />
   <title>Ilja | Portfolio</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <link rel="stylesheet" href="styles.css?v=23" />
+  <link rel="stylesheet" href="styles.css?v=24" />
 </head>
 <body class="xp-body">
   <!-- Old iOS Status Bar (shown on mobile <= 600px) -->
@@ -535,6 +535,31 @@
     <div class="shutdown-bar shutdown-bar-bottom"></div>
   </div>
 
+  <!-- Security Awareness Training Warning Modal -->
+  <div class="wifi-warning-modal" id="wifi-warning-modal" role="alertdialog" aria-modal="true" aria-labelledby="wifi-warning-title" aria-hidden="true">
+    <div class="wifi-warning-box">
+      <div class="wifi-warning-titlebar">
+        <span id="wifi-warning-title">Security Awareness Alert</span>
+        <button type="button" class="wifi-warning-x" id="wifi-warning-close-x" aria-label="Close">X</button>
+      </div>
+      <div class="wifi-warning-body">
+        <div class="wifi-warning-icon" aria-hidden="true">⚠️</div>
+        <div class="wifi-warning-copy">
+          <p class="wifi-warning-headline"><strong>You failed the employee fraud &amp; security awareness training!</strong></p>
+          <p>
+            Connecting to unencrypted public Wi-Fi (<strong>CoffeeShop_Free_WiFi</strong>) is a classic trap for credential sniffing and man-in-the-middle attacks.
+          </p>
+          <p class="wifi-warning-note">
+            Connection blocked for your safety. Stick to trusted, encrypted networks.
+          </p>
+        </div>
+      </div>
+      <div class="wifi-warning-actions">
+        <button type="button" class="xp-button wifi-warning-ok" id="wifi-warning-ok">I'll be careful</button>
+      </div>
+    </div>
+  </div>
+
   <!-- XP Shutdown Overlay -->
   <div class="shutdown-overlay" id="shutdown-overlay" aria-hidden="true">
     <div class="shutdown-screen shutdown-progress" id="shutdown-progress">
@@ -556,6 +581,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=21"></script>
+  <script src="script.js?v=24"></script>
 </body>
 </html>

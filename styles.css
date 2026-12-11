@@ -1560,6 +1560,97 @@ body {
 .wifi-signal-bars span:nth-child(2) { height: 7px; }
 .wifi-signal-bars span:nth-child(3) { height: 11px; }
 
+/* Employee Fraud & Security Awareness Warning Modal */
+.wifi-warning-modal {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 22000;
+}
+
+.wifi-warning-modal.visible {
+  display: flex;
+}
+
+.wifi-warning-box {
+  width: 370px;
+  max-width: 100%;
+  background: #ece9d8;
+  border: 2px solid #003c74;
+  box-shadow: 4px 4px 14px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+  font-size: 13px;
+}
+
+.wifi-warning-titlebar {
+  height: 26px;
+  background: linear-gradient(to right, #a61c1c, #d94a38);
+  color: #ffffff;
+  font-weight: bold;
+  font-size: 13px;
+  padding: 0 4px 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.wifi-warning-x {
+  width: 18px;
+  height: 18px;
+  border: 1px solid #ffffff;
+  background: #d4d0c8;
+  font-size: 11px;
+  line-height: 14px;
+  padding: 0;
+  cursor: pointer;
+}
+
+.wifi-warning-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 12px 10px;
+}
+
+.wifi-warning-icon {
+  font-size: 30px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.wifi-warning-copy p {
+  margin: 0 0 8px;
+  line-height: 1.4;
+}
+
+.wifi-warning-copy p:last-child {
+  margin-bottom: 0;
+}
+
+.wifi-warning-headline {
+  color: #8f1616;
+}
+
+.wifi-warning-note {
+  font-size: 12px;
+  color: #2f4c8b;
+}
+
+.wifi-warning-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 6px 12px 12px;
+}
+
+.wifi-warning-ok {
+  font-weight: bold;
+  padding: 4px 14px;
+}
+
 /* Old iOS mobile-only elements (hidden on desktop) */
 .ios-statusbar,
 .ios-dock,
