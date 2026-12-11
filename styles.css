@@ -1796,14 +1796,6 @@ body {
     align-items: center;
     justify-items: center;
     pointer-events: auto;
-    background: linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.34) 0%,
-      rgba(200, 212, 230, 0.22) 32%,
-      rgba(95, 110, 138, 0.62) 100%
-    );
-    border-top: 1px solid rgba(255, 255, 255, 0.65);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
   }
 
   .ios-dock-item {
