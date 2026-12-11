@@ -1629,7 +1629,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const WIFI_NETWORKS = [
     { ssid: "Ilja_5G_Home", strength: 3, secured: true },
     { ssid: "eduroam", label: "eduroam 🥔", strength: 1, secured: true },
-    { ssid: "SpearID_FIDO2_Lab", strength: 2, secured: true },
+    { ssid: "NETGEAR48-5G", strength: 2, secured: true },
+    { ssid: "Pretty_Fly_for_a_WiFi", strength: 3, secured: true },
     { ssid: "xX-Ilja-Xx_Hotspot", strength: 2, secured: true },
     { ssid: "FBI_Surveillance_Van_42", strength: 1, secured: true },
     { ssid: "CoffeeShop_Free_WiFi", strength: 1, secured: false }
