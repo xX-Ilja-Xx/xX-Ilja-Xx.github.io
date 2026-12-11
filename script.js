@@ -38,11 +38,47 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   let seasonMode = validSeasons.has(seasonParam) ? seasonParam : getSavedSeasonMode();
+  const seasonAmbientEl = document.getElementById("season-ambient");
+
+  function renderSeasonParticles(season) {
+    if (!seasonAmbientEl) return;
+    seasonAmbientEl.innerHTML = "";
+
+    if (season !== "spring") return;
+
+    const count = 12;
+    for (let i = 0; i < count; i += 1) {
+      const el = document.createElement("span");
+      el.className = "season-particle";
+      el.textContent = "🌸";
+
+      const duration = 12 + Math.random() * 11;
+      const delay = -(Math.random() * duration);
+      const swayX = (Math.random() - 0.5) * 90;
+      const endX = (Math.random() - 0.5) * 110;
+      const rotStart = Math.round(Math.random() * 360);
+      const rotDelta = (Math.random() > 0.5 ? 1 : -1) * (180 + Math.round(Math.random() * 180));
+
+      el.style.left = `${(Math.random() * 96).toFixed(1)}%`;
+      el.style.fontSize = `${(12 + Math.random() * 8).toFixed(1)}px`;
+      el.style.opacity = `${(0.45 + Math.random() * 0.35).toFixed(2)}`;
+      el.style.setProperty("--fall-duration", `${duration.toFixed(2)}s`);
+      el.style.setProperty("--fall-delay", `${delay.toFixed(2)}s`);
+      el.style.setProperty("--sway-x", `${swayX.toFixed(0)}px`);
+      el.style.setProperty("--end-x", `${endX.toFixed(0)}px`);
+      el.style.setProperty("--rot-start", `${rotStart}deg`);
+      el.style.setProperty("--rot-mid", `${rotStart + Math.round(rotDelta / 2)}deg`);
+      el.style.setProperty("--rot-end", `${rotStart + rotDelta}deg`);
+
+      seasonAmbientEl.appendChild(el);
+    }
+  }
 
   function applySeasonTheme() {
     const dateSeason = getSeasonFromDate();
     const resolvedSeason = seasonMode === "auto" ? dateSeason : seasonMode;
     document.body.dataset.season = resolvedSeason;
+    renderSeasonParticles(resolvedSeason);
     return { dateSeason, resolvedSeason };
   }
 
