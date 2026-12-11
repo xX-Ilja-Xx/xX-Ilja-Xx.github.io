@@ -5,7 +5,7 @@
   <meta name="description" content="Windows XP-style portfolio desktop for Ilja Malinin featuring projects, contact details, live weather, and a cat site preview." />
   <title>Ilja | Portfolio</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=9" />
 </head>
 <body class="xp-body">
   <!-- Desktop -->
@@ -283,6 +283,65 @@
         </ul>
       </div>
     </div>
+
+    <!-- Seasonal Themes window -->
+    <div class="window" id="season-window">
+      <div class="window-titlebar">
+        <span class="window-title">Display Properties - Seasons</span>
+        <div class="window-controls">
+          <button class="btn-minimize" aria-label="Minimize">_</button>
+          <button class="btn-close" aria-label="Close">X</button>
+        </div>
+      </div>
+      <div class="window-content season-window-content">
+        <h2>Seasonal Themes</h2>
+        <p class="season-status" id="season-status">Active: Winter (Auto by date)</p>
+
+        <div class="season-auto-row">
+          <button type="button" class="xp-button season-auto-btn" id="season-auto-btn">
+            Auto (Use Current Date)
+          </button>
+        </div>
+
+        <div class="season-list" id="season-list">
+          <button type="button" class="season-option" data-season-choice="winter">
+            <span class="season-swatch season-swatch-winter" aria-hidden="true"></span>
+            <span class="season-meta">
+              <strong>Winter ❄️</strong>
+              <span class="season-dates">Active: Dec 1 - Feb 28/29</span>
+            </span>
+            <span class="season-badge" data-season-badge="winter"></span>
+          </button>
+
+          <button type="button" class="season-option" data-season-choice="spring">
+            <span class="season-swatch season-swatch-spring" aria-hidden="true"></span>
+            <span class="season-meta">
+              <strong>Spring 🌸</strong>
+              <span class="season-dates">Active: Mar 1 - May 31</span>
+            </span>
+            <span class="season-badge" data-season-badge="spring"></span>
+          </button>
+
+          <button type="button" class="season-option" data-season-choice="summer">
+            <span class="season-swatch season-swatch-summer" aria-hidden="true"></span>
+            <span class="season-meta">
+              <strong>Summer ☀️</strong>
+              <span class="season-dates">Active: Jun 1 - Aug 31</span>
+            </span>
+            <span class="season-badge" data-season-badge="summer"></span>
+          </button>
+
+          <button type="button" class="season-option" data-season-choice="autumn">
+            <span class="season-swatch season-swatch-autumn" aria-hidden="true"></span>
+            <span class="season-meta">
+              <strong>Autumn 🍂</strong>
+              <span class="season-dates">Active: Sep 1 - Nov 30</span>
+            </span>
+            <span class="season-badge" data-season-badge="autumn"></span>
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Taskbar -->
@@ -300,6 +359,7 @@
       <button class="start-menu-item" id="start-projects">Projects</button>
       <button class="start-menu-item" id="start-contact">Contact</button>
       <button class="start-menu-item" id="start-weather">Weather</button>
+      <button class="start-menu-item" id="start-seasons">Seasons...</button>
       <hr class="start-menu-separator" />
       <button class="start-menu-item" id="start-shutdown">Shut Down...</button>
     </div>
@@ -399,6 +459,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=8"></script>
+  <script src="script.js?v=9"></script>
 </body>
 </html>

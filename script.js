@@ -1,5 +1,13 @@
 document.addEventListener("DOMContentLoaded", () => {
-  // Apply seasonal XP desktop theme automatically (or via ?season=winter|spring|summer|autumn)
+  // Apply seasonal XP desktop theme automatically (or via ?season=... / saved preference)
+  const SEASON_STORAGE_KEY = "ilja-os-season-mode-v1";
+  const SEASON_LABELS = {
+    winter: "Winter",
+    spring: "Spring",
+    summer: "Summer",
+    autumn: "Autumn"
+  };
+
   function getSeasonFromDate(date = new Date()) {
     const month = date.getMonth();
     if (month === 11 || month <= 1) return "winter";
@@ -10,8 +18,35 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const validSeasons = new Set(["winter", "spring", "summer", "autumn"]);
   const seasonParam = new URLSearchParams(window.location.search).get("season");
-  const activeSeason = validSeasons.has(seasonParam) ? seasonParam : getSeasonFromDate();
-  document.body.dataset.season = activeSeason;
+
+  function getSavedSeasonMode() {
+    try {
+      const saved = localStorage.getItem(SEASON_STORAGE_KEY);
+      if (saved === "auto" || validSeasons.has(saved)) return saved;
+    } catch (err) {
+      // ignore storage errors
+    }
+    return "auto";
+  }
+
+  function saveSeasonMode(mode) {
+    try {
+      localStorage.setItem(SEASON_STORAGE_KEY, mode);
+    } catch (err) {
+      // ignore storage errors
+    }
+  }
+
+  let seasonMode = validSeasons.has(seasonParam) ? seasonParam : getSavedSeasonMode();
+
+  function applySeasonTheme() {
+    const dateSeason = getSeasonFromDate();
+    const resolvedSeason = seasonMode === "auto" ? dateSeason : seasonMode;
+    document.body.dataset.season = resolvedSeason;
+    return { dateSeason, resolvedSeason };
+  }
+
+  applySeasonTheme();
 
   const icons = document.querySelectorAll(".icon");
   const windows = document.querySelectorAll(".window");
@@ -38,6 +73,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const startProjects = document.getElementById("start-projects"); // NEW
   const startContact = document.getElementById("start-contact");   // NEW
   const startWeather = document.getElementById("start-weather");   // NEW
+  const startSeasons = document.getElementById("start-seasons");
+
+  // Season switcher UI refs
+  const seasonStatusEl = document.getElementById("season-status");
+  const seasonAutoBtn = document.getElementById("season-auto-btn");
+  const seasonOptionBtns = document.querySelectorAll("[data-season-choice]");
 
   // Weather UI refs
   const weatherLocationEl = document.getElementById("weather-location");
@@ -875,6 +916,73 @@ document.addEventListener("DOMContentLoaded", () => {
       closeStartMenu();
     });
   }
+
+  if (startSeasons) {
+    startSeasons.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openWindowById("season-window");
+      updateSeasonSwitcherUI();
+      closeStartMenu();
+    });
+  }
+
+  // Season switcher logic
+  function updateSeasonSwitcherUI() {
+    const { dateSeason, resolvedSeason } = applySeasonTheme();
+    const activeLabel = SEASON_LABELS[resolvedSeason] || resolvedSeason;
+    const dateLabel = SEASON_LABELS[dateSeason] || dateSeason;
+
+    if (seasonStatusEl) {
+      seasonStatusEl.textContent =
+        seasonMode === "auto"
+          ? `Active: ${activeLabel} (Auto by current date)`
+          : `Active: ${activeLabel} (Manual · Today's season: ${dateLabel})`;
+    }
+
+    if (seasonAutoBtn) {
+      seasonAutoBtn.classList.toggle("is-selected", seasonMode === "auto");
+      seasonAutoBtn.textContent = `Auto (Current Date: ${dateLabel})`;
+    }
+
+    seasonOptionBtns.forEach(btn => {
+      const choice = btn.dataset.seasonChoice;
+      const isActive = choice === resolvedSeason;
+      btn.classList.toggle("is-active", isActive);
+
+      const badge = btn.querySelector("[data-season-badge]");
+      if (badge) {
+        if (isActive && choice === dateSeason) {
+          badge.textContent = seasonMode === "auto" ? "Active · Now" : "Active · Today";
+        } else if (isActive) {
+          badge.textContent = "Active";
+        } else if (choice === dateSeason) {
+          badge.textContent = "Today";
+        } else {
+          badge.textContent = "";
+        }
+      }
+    });
+  }
+
+  if (seasonAutoBtn) {
+    seasonAutoBtn.addEventListener("click", () => {
+      seasonMode = "auto";
+      saveSeasonMode("auto");
+      updateSeasonSwitcherUI();
+    });
+  }
+
+  seasonOptionBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      const choice = btn.dataset.seasonChoice;
+      if (!validSeasons.has(choice)) return;
+      seasonMode = choice;
+      saveSeasonMode(choice);
+      updateSeasonSwitcherUI();
+    });
+  });
+
+  updateSeasonSwitcherUI();
 
   // close Start menu and Calendar popup when clicking anywhere else
   document.addEventListener("click", (e) => {
