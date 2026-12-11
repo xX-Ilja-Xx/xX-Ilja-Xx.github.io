@@ -5,7 +5,7 @@
   <meta name="description" content="Windows XP-style portfolio desktop for Ilja Malinin featuring projects, contact details, live weather, and a cat site preview." />
   <title>Ilja | Portfolio</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <link rel="stylesheet" href="styles.css?v=14" />
+  <link rel="stylesheet" href="styles.css?v=15" />
 </head>
 <body class="xp-body">
   <!-- Old iOS Status Bar (shown on mobile <= 600px) -->
@@ -28,19 +28,19 @@
 
     <!-- Desktop icons -->
     <div class="desktop-icons">
-      <div class="icon" data-window="profile-window">
+      <div class="icon icon-desktop-docked" data-window="profile-window">
         <div class="icon-image profile-icon"></div>
         <span>Profile</span>
       </div>
-      <div class="icon" data-window="projects-window">
+      <div class="icon icon-desktop-docked" data-window="projects-window">
         <div class="icon-image folder-icon"></div>
         <span>Projects</span>
       </div>
-      <div class="icon" data-window="contact-window">
+      <div class="icon icon-desktop-docked" data-window="contact-window">
         <div class="icon-image mail-icon"></div>
         <span>Contact</span>
       </div>
-      <div class="icon" data-window="weather-window">
+      <div class="icon icon-desktop-docked" data-window="weather-window">
         <div class="icon-image weather-icon"></div>
         <span>Weather</span>
       </div>
@@ -56,11 +56,28 @@
     </div>
 
     <!-- Old iOS Dock (shown on mobile <= 600px) -->
-    <div class="ios-dock" aria-hidden="true">
-      <div class="ios-dock-dots">
+    <div class="ios-dock">
+      <div class="ios-dock-dots" aria-hidden="true">
         <span class="ios-dot active"></span>
       </div>
-      <div class="ios-dock-shelf"></div>
+      <div class="ios-dock-shelf">
+        <button type="button" class="ios-dock-item" data-window="profile-window">
+          <span class="icon-image profile-icon"></span>
+          <span>Profile</span>
+        </button>
+        <button type="button" class="ios-dock-item" data-window="projects-window">
+          <span class="icon-image folder-icon"></span>
+          <span>Projects</span>
+        </button>
+        <button type="button" class="ios-dock-item" data-window="contact-window">
+          <span class="icon-image mail-icon"></span>
+          <span>Contact</span>
+        </button>
+        <button type="button" class="ios-dock-item" data-window="weather-window">
+          <span class="icon-image weather-icon"></span>
+          <span>Weather</span>
+        </button>
+      </div>
     </div>
 
     <!-- Profile window -->
@@ -485,6 +502,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=14"></script>
+  <script src="script.js?v=15"></script>
 </body>
 </html>

@@ -85,6 +85,7 @@ document.addEventListener("DOMContentLoaded", () => {
   applySeasonTheme();
 
   const icons = document.querySelectorAll(".icon");
+  const iosDockItems = document.querySelectorAll(".ios-dock-item");
   const windows = document.querySelectorAll(".window");
   const taskbarWindows = document.getElementById("taskbar-windows");
   const clockEl = document.getElementById("taskbar-clock");
@@ -500,6 +501,16 @@ document.addEventListener("DOMContentLoaded", () => {
     icon.addEventListener("dblclick", () => {
       const targetId = icon.dataset.window;
       openWindowById(targetId); // CHANGED: use helper
+      if (targetId === "weather-window") {
+        loadWeather();
+      }
+    });
+  });
+
+  iosDockItems.forEach(item => {
+    item.addEventListener("click", () => {
+      const targetId = item.dataset.window;
+      openWindowById(targetId);
       if (targetId === "weather-window") {
         loadWeather();
       }
