@@ -17,6 +17,104 @@ body {
   color: #000;
 }
 
+/* Seasonal XP desktop themes (auto-selected by month or ?season=...) */
+.xp-body[data-season="winter"] {
+  background: radial-gradient(circle at top left, #6da7f2, #1b4391 45%, #081840);
+}
+
+.xp-body[data-season="spring"] {
+  background:
+    radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.35), transparent 38%),
+    linear-gradient(180deg, #4da6ff 0%, #86c7ff 56%, #4da149 80%, #2c7a36 100%);
+}
+
+.xp-body[data-season="summer"] {
+  background: radial-gradient(circle at 18% 12%, #fff2a6 0%, #52b6ff 24%, #1f64d6 62%, #0e3382 100%);
+}
+
+.xp-body[data-season="autumn"] {
+  background: radial-gradient(circle at 82% 16%, #e69850 0%, #5c6ca8 34%, #263e7a 68%, #101e47 100%);
+}
+
+.season-ambient {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.xp-body[data-season="winter"] .season-ambient::before,
+.xp-body[data-season="winter"] .season-ambient::after {
+  content: "";
+  position: absolute;
+  inset: -120px 0 0 0;
+  background-repeat: repeat;
+  background-size: 260px 260px;
+  animation: xp-snow-fall 16s linear infinite;
+}
+
+.xp-body[data-season="winter"] .season-ambient::before {
+  background-image:
+    radial-gradient(2px 2px at 24px 36px, rgba(255, 255, 255, 0.65) 50%, transparent 100%),
+    radial-gradient(2px 2px at 110px 88px, rgba(255, 255, 255, 0.5) 50%, transparent 100%),
+    radial-gradient(3px 3px at 190px 44px, rgba(232, 244, 255, 0.55) 50%, transparent 100%),
+    radial-gradient(2px 2px at 74px 190px, rgba(255, 255, 255, 0.45) 50%, transparent 100%),
+    radial-gradient(2px 2px at 220px 210px, rgba(255, 255, 255, 0.6) 50%, transparent 100%);
+}
+
+.xp-body[data-season="winter"] .season-ambient::after {
+  background-size: 320px 320px;
+  animation-duration: 24s;
+  opacity: 0.7;
+  background-image:
+    radial-gradient(2px 2px at 50px 120px, rgba(255, 255, 255, 0.5) 50%, transparent 100%),
+    radial-gradient(3px 3px at 160px 30px, rgba(255, 255, 255, 0.4) 50%, transparent 100%),
+    radial-gradient(2px 2px at 260px 150px, rgba(255, 255, 255, 0.55) 50%, transparent 100%);
+}
+
+.xp-body[data-season="autumn"] .season-ambient::before {
+  content: "";
+  position: absolute;
+  inset: -120px 0 0 0;
+  background-repeat: repeat;
+  background-size: 300px 300px;
+  animation: xp-snow-fall 22s linear infinite;
+  background-image:
+    radial-gradient(3px 2px at 40px 50px, rgba(255, 196, 112, 0.5) 50%, transparent 100%),
+    radial-gradient(3px 2px at 150px 140px, rgba(244, 140, 86, 0.45) 50%, transparent 100%),
+    radial-gradient(2px 2px at 240px 80px, rgba(255, 214, 138, 0.45) 50%, transparent 100%);
+}
+
+.xp-body[data-season="spring"] .season-ambient::before {
+  content: "";
+  position: absolute;
+  inset: -120px 0 0 0;
+  background-repeat: repeat;
+  background-size: 320px 320px;
+  animation: xp-snow-fall 26s linear infinite;
+  background-image:
+    radial-gradient(2px 2px at 60px 70px, rgba(255, 232, 242, 0.55) 50%, transparent 100%),
+    radial-gradient(2px 2px at 190px 130px, rgba(255, 255, 255, 0.5) 50%, transparent 100%),
+    radial-gradient(3px 2px at 270px 220px, rgba(255, 219, 235, 0.45) 50%, transparent 100%);
+}
+
+@keyframes xp-snow-fall {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(260px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .season-ambient::before,
+  .season-ambient::after {
+    animation: none;
+  }
+}
+
 /* Desktop + icons */
 .desktop {
   position: relative;

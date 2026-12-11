@@ -1,4 +1,18 @@
 document.addEventListener("DOMContentLoaded", () => {
+  // Apply seasonal XP desktop theme automatically (or via ?season=winter|spring|summer|autumn)
+  function getSeasonFromDate(date = new Date()) {
+    const month = date.getMonth();
+    if (month === 11 || month <= 1) return "winter";
+    if (month <= 4) return "spring";
+    if (month <= 7) return "summer";
+    return "autumn";
+  }
+
+  const validSeasons = new Set(["winter", "spring", "summer", "autumn"]);
+  const seasonParam = new URLSearchParams(window.location.search).get("season");
+  const activeSeason = validSeasons.has(seasonParam) ? seasonParam : getSeasonFromDate();
+  document.body.dataset.season = activeSeason;
+
   const icons = document.querySelectorAll(".icon");
   const windows = document.querySelectorAll(".window");
   const taskbarWindows = document.getElementById("taskbar-windows");
