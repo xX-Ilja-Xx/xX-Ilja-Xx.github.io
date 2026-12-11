@@ -244,7 +244,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (weatherConditionEl) {
       const { text } = getWeatherInfo(current.weathercode);
       const wind = Math.round(current.windspeed);
-      weatherConditionEl.textContent = `${text} · Wind ${wind} km/h`;
+      weatherConditionEl.textContent = `${text} · Wind ${wind} m/s`;
     }
     if (weatherEmojiEl) {
       const { emoji } = getWeatherInfo(current.weathercode);
@@ -297,7 +297,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const locLabel = formatLocationLabel(loc);
     if (weatherLocationEl) weatherLocationEl.textContent = locLabel;
     setWeatherStatus(`Loading ${loc.name} weather...`);
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(loc.latitude)}&longitude=${encodeURIComponent(loc.longitude)}&current_weather=true&daily=temperature_2m_max,temperature_2m_min,weathercode&forecast_days=3&timezone=auto`;
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(loc.latitude)}&longitude=${encodeURIComponent(loc.longitude)}&current_weather=true&daily=temperature_2m_max,temperature_2m_min,weathercode&forecast_days=3&windspeed_unit=ms&timezone=auto`;
 
     try {
       const res = await fetch(url);
