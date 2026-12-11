@@ -1410,8 +1410,92 @@ body {
 /* Old iOS mobile-only elements (hidden on desktop) */
 .ios-statusbar,
 .ios-dock,
-.icon-ios-only {
+.icon-ios-only,
+.ios-weather-widget {
   display: none;
+}
+
+/* Camera icon + window */
+.camera-icon {
+  position: relative;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #dcdcdc 0%, #9fa5ad 50%, #6d737b 100%);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.camera-icon::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #5b82b5 0%, #1d2838 55%, #070a0f 100%);
+  border: 3px solid #2b2f36;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.6);
+}
+
+.camera-icon::after {
+  content: "";
+  position: absolute;
+  top: 14px;
+  left: 15px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+#camera-window {
+  width: 420px;
+  max-width: 95vw;
+}
+
+.camera-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.camera-viewfinder {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: 240px;
+  background: #000000;
+  border: 1px solid #333333;
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.camera-viewfinder video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.camera-status {
+  position: absolute;
+  padding: 8px 12px;
+  color: #ffffff;
+  font-size: 12px;
+  text-align: center;
+  background: rgba(0, 0, 0, 0.55);
+  border-radius: 6px;
+}
+
+.camera-status.hidden {
+  display: none;
+}
+
+.camera-controls {
+  display: flex;
+  justify-content: flex-end;
 }
 
 /* Seasons icon (for mobile iOS SpringBoard) */
@@ -1573,6 +1657,68 @@ body {
     display: none;
   }
 
+  /* 2x2 iOS Home Screen Weather Widget */
+  .ios-weather-widget {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    grid-column: span 2;
+    grid-row: span 2;
+    width: 100%;
+    height: 100%;
+    min-height: 148px;
+    padding: 12px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    background: linear-gradient(180deg, #5298f2 0%, #2d66be 58%, #1c4488 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.65),
+      inset 0 38px 0 -16px rgba(255, 255, 255, 0.14),
+      0 5px 12px rgba(0, 0, 0, 0.42);
+    color: #ffffff;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .ios-weather-widget:active {
+    filter: brightness(0.9);
+  }
+
+  .ios-widget-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .ios-widget-city {
+    font-size: 13px;
+    font-weight: bold;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  }
+
+  .ios-widget-emoji {
+    font-size: 26px;
+    line-height: 1;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+  }
+
+  .ios-widget-temp {
+    font-size: 36px;
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.5px;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  }
+
+  .ios-widget-cond {
+    font-size: 12px;
+    opacity: 0.95;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  }
+
   .icon-image {
     width: 58px;
     height: 58px;
@@ -1719,7 +1865,8 @@ body {
   #projects-window,
   #cat-window,
   #weather-search-window,
-  #season-window {
+  #season-window,
+  #camera-window {
     width: 100% !important;
     height: calc(100vh - 22px) !important;
   }

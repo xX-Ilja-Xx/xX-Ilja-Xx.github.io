@@ -133,6 +133,18 @@ document.addEventListener("DOMContentLoaded", () => {
   const openWeatherSearchBtn = document.getElementById("open-weather-search");
   const weatherRefreshBtn = document.getElementById("weather-refresh");
 
+  // 2x2 iOS Home Screen Weather Widget refs
+  const iosWeatherWidgetEl = document.getElementById("ios-weather-widget");
+  const iosWidgetCityEl = document.getElementById("ios-widget-city");
+  const iosWidgetTempEl = document.getElementById("ios-widget-temp");
+  const iosWidgetCondEl = document.getElementById("ios-widget-cond");
+  const iosWidgetEmojiEl = document.getElementById("ios-widget-emoji");
+
+  // Camera app refs
+  const cameraVideoEl = document.getElementById("camera-video");
+  const cameraStatusEl = document.getElementById("camera-status");
+  const cameraFlipBtn = document.getElementById("camera-flip-btn");
+
   // Weather Search sub-window refs
   const weatherSearchForm = document.getElementById("weather-search-form");
   const weatherSearchInput = document.getElementById("weather-search-input");
@@ -234,6 +246,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (weatherForecastEl) weatherForecastEl.innerHTML = "";
     if (weatherNoteEl) weatherNoteEl.textContent = "";
     if (weatherEmojiEl) weatherEmojiEl.textContent = "";
+    if (iosWidgetCondEl) iosWidgetCondEl.textContent = message;
   }
 
   function renderWeather(data) {
@@ -245,17 +258,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const current = data.current_weather;
     const daily = data.daily;
+    const roundedTemp = `${Math.round(current.temperature)}°C`;
+    const { text, emoji } = getWeatherInfo(current.weathercode);
+    const locLabel = formatLocationLabel(currentWeatherLocation);
 
-    if (weatherTempEl) weatherTempEl.textContent = `${Math.round(current.temperature)}°C`;
+    if (weatherTempEl) weatherTempEl.textContent = roundedTemp;
     if (weatherConditionEl) {
-      const { text } = getWeatherInfo(current.weathercode);
       const wind = Math.round(current.windspeed);
       weatherConditionEl.textContent = `${text} · Wind ${wind} m/s`;
     }
     if (weatherEmojiEl) {
-      const { emoji } = getWeatherInfo(current.weathercode);
       weatherEmojiEl.textContent = emoji;
     }
+    if (iosWidgetCityEl) iosWidgetCityEl.textContent = locLabel;
+    if (iosWidgetTempEl) iosWidgetTempEl.textContent = roundedTemp;
+    if (iosWidgetCondEl) iosWidgetCondEl.textContent = text;
+    if (iosWidgetEmojiEl) iosWidgetEmojiEl.textContent = emoji;
     if (weatherMetaEl) {
       weatherMetaEl.textContent = `Updated ${formatTime(current.time)} · Source: Open-Meteo`;
     }
@@ -485,6 +503,53 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  // Simple live Camera app (no recording/saving)
+  let cameraStream = null;
+  let cameraFacingMode = "environment";
+
+  function stopCamera() {
+    if (cameraStream) {
+      cameraStream.getTracks().forEach(track => track.stop());
+      cameraStream = null;
+    }
+    if (cameraVideoEl) {
+      cameraVideoEl.srcObject = null;
+    }
+  }
+
+  async function startCamera() {
+    if (!cameraVideoEl || !cameraStatusEl) return;
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      cameraStatusEl.textContent = "Camera is not supported in this browser.";
+      cameraStatusEl.classList.remove("hidden");
+      return;
+    }
+
+    stopCamera();
+    cameraStatusEl.textContent = "Starting camera...";
+    cameraStatusEl.classList.remove("hidden");
+
+    try {
+      cameraStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: cameraFacingMode },
+        audio: false
+      });
+      cameraVideoEl.srcObject = cameraStream;
+      cameraStatusEl.classList.add("hidden");
+    } catch (err) {
+      cameraStatusEl.textContent = "Camera access denied or unavailable.";
+      cameraStatusEl.classList.remove("hidden");
+    }
+  }
+
+  if (cameraFlipBtn) {
+    cameraFlipBtn.addEventListener("click", () => {
+      cameraFacingMode = cameraFacingMode === "environment" ? "user" : "environment";
+      startCamera();
+    });
+  }
+
   // NEW: helper to open a window by id (used by icons + Start menu)
   function openWindowById(id, options = {}) {
     if (!id) return;
@@ -495,6 +560,9 @@ document.addEventListener("DOMContentLoaded", () => {
     positionWindowStaggered(win, options.anchorWin || null);
     ensureTaskbarButton(win);
     activateWindow(win);
+    if (id === "camera-window") {
+      startCamera();
+    }
   }
 
   icons.forEach(icon => {
@@ -517,6 +585,13 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  if (iosWeatherWidgetEl) {
+    iosWeatherWidgetEl.addEventListener("click", () => {
+      openWindowById("weather-window");
+      loadWeather();
+    });
+  }
+
   windows.forEach(win => {
     const titlebar = win.querySelector(".window-titlebar");
     const btnClose = win.querySelector(".btn-close");
@@ -524,6 +599,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     btnClose.addEventListener("click", () => {
       win.style.display = "none";
+      if (win.id === "camera-window") {
+        stopCamera();
+      }
       // remove the taskbar button entirely when window is closed
       const btn = taskbarWindows.querySelector(`[data-window-id="${win.id}"]`);
       if (btn) {
@@ -534,6 +612,9 @@ document.addEventListener("DOMContentLoaded", () => {
     btnMin.addEventListener("click", () => {
       win.style.display = "none";
       win.dataset.minimized = "true";
+      if (win.id === "camera-window") {
+        stopCamera();
+      }
       const btn = taskbarWindows.querySelector(`[data-window-id="${win.id}"]`);
       if (btn) {
         btn.classList.add("inactive");
@@ -1487,6 +1568,10 @@ document.addEventListener("DOMContentLoaded", () => {
   if (profileWindow && !isMobileView()) {
     // CHANGED: use helper for consistency (on mobile, start on iOS Home Screen)
     openWindowById("profile-window");
+  }
+
+  if (isMobileView()) {
+    loadWeather();
   }
 
   // Subtle XP Welcome splash on initial page load

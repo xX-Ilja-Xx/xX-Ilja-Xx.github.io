@@ -5,7 +5,7 @@
   <meta name="description" content="Windows XP-style portfolio desktop for Ilja Malinin featuring projects, contact details, live weather, and a cat site preview." />
   <title>Ilja | Portfolio</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <link rel="stylesheet" href="styles.css?v=15" />
+  <link rel="stylesheet" href="styles.css?v=16" />
 </head>
 <body class="xp-body">
   <!-- Old iOS Status Bar (shown on mobile <= 600px) -->
@@ -52,6 +52,18 @@
         <div class="icon-image season-icon"></div>
         <span>Seasons</span>
       </div>
+      <div class="icon icon-ios-only" data-window="camera-window">
+        <div class="icon-image camera-icon"></div>
+        <span>Camera</span>
+      </div>
+      <button type="button" class="ios-weather-widget" id="ios-weather-widget" aria-label="Open Weather">
+        <div class="ios-widget-top">
+          <span class="ios-widget-city" id="ios-widget-city">Helsinki, FI</span>
+          <span class="ios-widget-emoji" id="ios-widget-emoji">⛅</span>
+        </div>
+        <div class="ios-widget-temp" id="ios-widget-temp">--°C</div>
+        <div class="ios-widget-cond" id="ios-widget-cond">Loading weather...</div>
+      </button>
       <div class="selection-box" id="selection-box" aria-hidden="true"></div>
     </div>
 
@@ -385,6 +397,26 @@
         </div>
       </div>
     </div>
+
+    <!-- Camera window -->
+    <div class="window" id="camera-window">
+      <div class="window-titlebar">
+        <span class="window-title">Camera</span>
+        <div class="window-controls">
+          <button class="btn-minimize" aria-label="Minimize">_</button>
+          <button class="btn-close" aria-label="Close">X</button>
+        </div>
+      </div>
+      <div class="window-content camera-content">
+        <div class="camera-viewfinder">
+          <video id="camera-video" autoplay playsinline muted></video>
+          <div class="camera-status" id="camera-status">Starting camera...</div>
+        </div>
+        <div class="camera-controls">
+          <button type="button" class="xp-button" id="camera-flip-btn">Flip Camera</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Taskbar -->
@@ -502,6 +534,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=15"></script>
+  <script src="script.js?v=16"></script>
 </body>
 </html>
