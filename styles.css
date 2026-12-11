@@ -2043,4 +2043,66 @@ body {
     border: 2px solid #2d3642;
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
   }
+
+  /* Old iPhone OS Boot Screen (replaces XP Welcome splash on mobile) */
+  .welcome-splash {
+    background: #000000;
+    justify-content: center;
+  }
+
+  .welcome-splash .shutdown-bar {
+    display: none;
+  }
+
+  .welcome-splash .xp-boot-loader {
+    display: none;
+  }
+
+  .welcome-title {
+    font-style: normal;
+    font-size: 0;
+    margin-bottom: 10px;
+  }
+
+  .welcome-title::before {
+    content: "IljaOS";
+    display: inline-block;
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    background: linear-gradient(180deg, #ffffff 0%, #dcdcdc 48%, #8f96a0 52%, #c9ced6 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 2px 6px rgba(255, 255, 255, 0.15));
+  }
+
+  .welcome-subtitle {
+    font-size: 0;
+    margin-bottom: 24px;
+  }
+
+  .welcome-subtitle::before {
+    content: "Mobile Edition";
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #8c929c;
+  }
+
+  .welcome-center::after {
+    content: "";
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 3px solid rgba(255, 255, 255, 0.18);
+    border-top-color: #ffffff;
+    animation: ios-boot-spin 0.85s linear infinite;
+  }
+}
+
+@keyframes ios-boot-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
