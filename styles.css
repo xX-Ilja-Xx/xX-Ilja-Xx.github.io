@@ -1822,15 +1822,6 @@ body {
   .ios-signal span:nth-child(4) { height: 9px; }
   .ios-signal span:nth-child(5) { height: 10px; opacity: 0.4; }
 
-  .ios-status-center {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-
   .ios-status-wifi {
     background: transparent;
     border: none;
@@ -1853,6 +1844,9 @@ body {
   }
 
   .ios-status-time {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
     cursor: pointer;
     padding: 1px 6px;
     border-radius: 3px;
